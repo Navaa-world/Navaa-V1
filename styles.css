@@ -5601,3 +5601,97 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
   .refer-overview-card { min-height:132px; padding:14px 8px; }
   .refer-overview-icon { width:50px; height:50px; }
 }
+
+
+/* ================================================
+   NAVAA TRANSACTION HISTORY — responsive tabbed page
+   Scoped exclusively to #pageHistory.
+================================================ */
+#pageHistory .history-page{
+  width:min(100%,1120px);min-width:0;margin-inline:auto;
+  padding:clamp(16px,2.6vw,28px) clamp(13px,2.8vw,30px) calc(104px + env(safe-area-inset-bottom));
+  color:var(--text);
+}
+#pageHistory .history-section-header{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  width:100%;min-height:46px;margin:0 0 18px;
+}
+#pageHistory .history-section-header h1{
+  margin:0;color:var(--text);font-size:clamp(17px,2.2vw,20px);
+  line-height:1.25;font-weight:650;letter-spacing:-.15px;text-align:left;
+}
+#pageHistory .history-section-header .earn-back-button{
+  flex:0 0 40px;width:40px;height:40px;
+}
+#pageHistory .history-section-header .earn-header-spacer{display:none}
+#pageHistory .history-filter-wrap{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+  width:100%;margin:0 0 17px;border-bottom:1px solid var(--line);
+  gap:0;overflow:visible;
+}
+#pageHistory .history-filter{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-width:0;min-height:46px;padding:8px 3px 11px;border:0;border-radius:0;
+  background:transparent;color:var(--muted);font:600 clamp(10px,1.25vw,13px)/1.2 'BinancePlex',sans-serif;
+  white-space:nowrap;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;transition:color .18s ease;
+}
+#pageHistory .history-filter::after{
+  content:"";position:absolute;left:17%;right:17%;bottom:-1px;height:2px;
+  border-radius:3px 3px 0 0;background:var(--accent);
+  transform:scaleX(0);transform-origin:center;transition:transform .2s ease;
+}
+#pageHistory .history-filter.is-active{color:var(--text);font-weight:700}
+#pageHistory .history-filter.is-active::after{transform:scaleX(1)}
+#pageHistory .history-filter:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:7px}
+#pageHistory .history-transaction-list{display:grid;gap:9px;min-width:0}
+#pageHistory .history-transaction{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:7px 14px;min-width:0;padding:15px 16px;
+  border:1px solid var(--line);border-radius:13px;
+  background:var(--surface2);color:var(--text);
+}
+#pageHistory .history-transaction-main{min-width:0}
+#pageHistory .history-transaction-title{
+  display:block;overflow-wrap:anywhere;color:var(--text);
+  font-size:13px;font-weight:650;line-height:1.4;
+}
+#pageHistory .history-transaction-meta{
+  margin-top:5px;color:var(--muted);font-size:10px;
+  line-height:1.45;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+#pageHistory .history-transaction-side{text-align:right;min-width:0}
+#pageHistory .history-transaction-amount{
+  display:block;color:var(--text);font-size:13px;font-weight:700;
+  line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+#pageHistory .history-transaction-status{
+  display:inline-block;margin-top:5px;color:var(--accent);
+  font-size:10px;font-weight:650;
+}
+#pageHistory .history-transaction-link{
+  grid-column:1/-1;justify-self:start;color:var(--accent);
+  font-size:10px;font-weight:650;text-decoration:none;
+}
+#pageHistory .history-transaction-link:hover{text-decoration:underline}
+#pageHistory .history-load-note{
+  margin:7px 2px 0;color:var(--muted);font-size:10px;line-height:1.55;
+}
+#pageHistory .account-empty-state{margin-top:4px}
+@media(max-width:420px){
+  #pageHistory .history-page{padding:14px 11px calc(98px + env(safe-area-inset-bottom))}
+  #pageHistory .history-section-header{margin-bottom:14px;gap:6px}
+  #pageHistory .history-section-header .earn-back-button{flex-basis:36px;width:36px;height:36px}
+  #pageHistory .history-section-header h1{font-size:16px}
+  #pageHistory .history-filter{min-height:44px;padding:7px 1px 10px;font-size:10px;letter-spacing:-.15px}
+  #pageHistory .history-filter::after{left:12%;right:12%}
+  #pageHistory .history-transaction{padding:13px 12px;gap:7px 9px}
+  #pageHistory .history-transaction-title,#pageHistory .history-transaction-amount{font-size:12px}
+}
+@media(max-width:340px){
+  #pageHistory .history-filter{font-size:9px}
+  #pageHistory .history-transaction{grid-template-columns:minmax(0,1fr) auto}
+}
+@media(prefers-reduced-motion:reduce){
+  #pageHistory .history-filter,#pageHistory .history-filter::after{transition:none}
+}
