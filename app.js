@@ -2127,7 +2127,7 @@ if (referralInput) {
     const note = createElement(
       "p",
       "history-load-note",
-      "Showing the latest 100 matching transactions from your wallet’s complete lifetime history." +
+      "Showing all matching transactions from your wallet’s complete lifetime history." +
         (historyPartialLoad ? " Some event types may be missing because an RPC request failed." : "")
     );
     box.appendChild(note);
