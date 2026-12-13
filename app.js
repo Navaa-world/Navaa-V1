@@ -2469,7 +2469,7 @@ function bindWalletEvents() {
   let busy=false, refreshRunning=false, refreshTimer=null, lastRefreshAt=0;
   let canRefer=false;
 
-  function cacheKey(){return 'navaa_ref_history_v5_'+String(account||'').toLowerCase();}
+  function cacheKey(){return 'navaa_ref_history_v6_'+String(account||'').toLowerCase();}
   function persistHistoryCache(){
     if(!account||lastScannedBlock===null)return;
     try{
@@ -2486,13 +2486,21 @@ function bindWalletEvents() {
       const data=JSON.parse(raw);
       const restore=items=>(Array.isArray(items)?items:[]).map(x=>({parsed:{name:x.name,args:x.args||{}},blockNumber:Number(x.blockNumber),transactionHash:x.transactionHash,logIndex:Number(x.logIndex||0)}));
       if(Number.isFinite(Number(data.lastScannedBlock))){
-        lastScannedBlock=Number(data.lastScannedBlock);
-        deploymentBlock=data.deploymentBlock==null?null:Number(data.deploymentBlock);
-        historyStart=data.historyStart==null?null:Number(data.historyStart);
-        deploymentBlockKnown=!!data.deploymentBlockKnown;
         cachedStakes=restore(data.stakes);cachedWithdrawals=restore(data.withdrawals);
+        if(data.deploymentBlockKnown){
+          lastScannedBlock=Number(data.lastScannedBlock);
+          deploymentBlock=data.deploymentBlock==null?null:Number(data.deploymentBlock);
+          historyStart=data.historyStart==null?null:Number(data.historyStart);
+          deploymentBlockKnown=true;
+        }else{
+          // An earlier bounded-window cache is incomplete. Keep its verified events,
+          // but restart the scan from genesis and merge logs without double-counting.
+          lastScannedBlock=null;deploymentBlock=null;historyStart=null;deploymentBlockKnown=false;
+        }
         renderDashboardEvents(cachedStakes,cachedWithdrawals);
-        setText('referScanNote','Showing saved referral history while checking for new Polygon activity…');
+        setText('referScanNote',deploymentBlockKnown
+          ?'Showing saved complete referral history while checking for new Polygon activity…'
+          :'Rechecking complete Polygon history; older referral activity may still be loading…');
       }
     }catch(error){console.warn('Could not restore NAVAA referral cache:',error);}
   }
@@ -2608,15 +2616,12 @@ function bindWalletEvents() {
         return deploymentBlock;
       }catch(error){lastError=error;console.warn("Deployment-block lookup failed on a Polygon RPC; trying another.",error);}
     }
-    // Historical eth_getCode lookups are not supported by many public Polygon RPCs.
-    // A genesis-to-tip eth_getLogs scan can then become impractically large and never finish.
-    // Use a bounded recent window as a reliable fallback; successful deployment lookup
-    // still enables the complete lifetime scan from the exact deployment block.
-    const fallbackLatest=await getLatestEventBlock();
-    deploymentBlock=Math.max(0,fallbackLatest-RECENT_FALLBACK_BLOCKS);
-    historyStart=deploymentBlock;
+    // If archive eth_getCode is unavailable, do not silently omit older referrals.
+    // Start at Polygon genesis; eth_getLogs ranges are split adaptively in scanRange().
+    deploymentBlock=0;
+    historyStart=0;
     deploymentBlockKnown=false;
-    console.warn("Deployment block lookup unavailable; scanning the recent Polygon history window.",lastError);
+    console.warn("Deployment block lookup unavailable; scanning Polygon history from genesis.",lastError);
     return deploymentBlock;
   }
 
@@ -2684,10 +2689,17 @@ function bindWalletEvents() {
       }
     });
     await Promise.all(workers);
-    cachedStakes.push(...newStakes);cachedWithdrawals.push(...newWithdrawals);
-    cachedStakes.sort((a,b)=>a.blockNumber-b.blockNumber||(a.logIndex||0)-(b.logIndex||0));
-    cachedWithdrawals.sort((a,b)=>a.blockNumber-b.blockNumber||(a.logIndex||0)-(b.logIndex||0));
+    const mergeUnique=(existing,incoming)=>{
+      const seen=new Set(existing.map(x=>String(x.transactionHash||'').toLowerCase()+':'+String(x.logIndex??0)));
+      for(const item of incoming){
+        const key=String(item.transactionHash||'').toLowerCase()+':'+String(item.logIndex??0);
+        if(!seen.has(key)){seen.add(key);existing.push(item);}
+      }
+      existing.sort((a,b)=>a.blockNumber-b.blockNumber||(a.logIndex||0)-(b.logIndex||0));
+    };
+    mergeUnique(cachedStakes,newStakes);mergeUnique(cachedWithdrawals,newWithdrawals);
     lastScannedBlock=latest;
+    if(historyStart===0){deploymentBlock=0;deploymentBlockKnown=true;}
     persistHistoryCache();
     return {latest,from:historyStart,stakes:cachedStakes,withdrawals:cachedWithdrawals,fullHistory:deploymentBlockKnown};
   }
