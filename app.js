@@ -624,8 +624,8 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
   const DAILY_RATE = 7n * 10n ** 14n; // 0.07% per day, matching the deployed contract
   const CLAIM_COOLDOWN = 30n * 86400n;
 
-  // Small, RPC-friendly range for complete RewardClaimed event history.
-  const HISTORY_BLOCK_WINDOW = 10000;
+  // Lifetime history is read from the Polygon Blockscout indexed contract logs.
+  const HISTORY_LOGS_ENDPOINT = "https://polygon.blockscout.com/api/v2/addresses/" + STAKE_ADDRESS + "/logs";
 
   const TOKEN_ABI = [
     "function balanceOf(address) view returns (uint256)",
@@ -2126,10 +2126,70 @@ if (referralInput) {
     const note = createElement(
       "p",
       "history-load-note",
-      "Showing up to 100 latest matching events from the recent Polygon scan range." +
+      "Showing the latest 100 matching transactions from your wallet’s complete lifetime history." +
         (historyPartialLoad ? " Some event types may be missing because an RPC request failed." : "")
     );
     box.appendChild(note);
+  }
+
+  async function loadLifetimeContractLogs() {
+    const logs = [];
+    let nextParams = null;
+    let page = 0;
+
+    do {
+      const url = new URL(HISTORY_LOGS_ENDPOINT);
+      if (nextParams) {
+        Object.entries(nextParams).forEach(([key, value]) => {
+          if (value !== null && value !== undefined) url.searchParams.set(key, String(value));
+        });
+      }
+
+      let response;
+      let lastError;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          response = await fetch(url.toString(), {
+            method: "GET",
+            headers: { "accept": "application/json" },
+            cache: "no-store"
+          });
+          if (response.ok) break;
+          if (response.status === 429 || response.status >= 500) {
+            await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+            continue;
+          }
+          throw new Error("History data service returned HTTP " + response.status);
+        } catch (error) {
+          lastError = error;
+          if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+        }
+      }
+
+      if (!response || !response.ok) {
+        throw lastError || new Error("Could not retrieve lifetime Polygon history.");
+      }
+
+      const payload = await response.json();
+      if (!Array.isArray(payload.items)) {
+        throw new Error("History data service returned an unexpected response.");
+      }
+
+      logs.push(...payload.items);
+      page++;
+      nextParams = payload.next_page_params || null;
+
+      const box = $("earnHistoryList");
+      if (box && nextParams) {
+        box.replaceChildren(createElement(
+          "div",
+          "account-loading",
+          "Loading lifetime transaction history… " + logs.length.toLocaleString("en-US") + " records checked"
+        ));
+      }
+    } while (nextParams);
+
+    return logs;
   }
 
   async function loadHistory() {
@@ -2142,91 +2202,101 @@ if (referralInput) {
       return;
     }
 
-    box.replaceChildren(createElement("div", "account-loading", "Loading transaction history…"));
+    box.replaceChildren(createElement("div", "account-loading", "Loading lifetime transaction history…"));
 
     try {
-      const latestBlock = await provider.getBlockNumber();
-      const fromBlock = Math.max(0, latestBlock - HISTORY_BLOCK_WINDOW);
-
-      const eventFilters = [
-        { filter: staking.filters.Staked(account), category: "staking" },
-        { filter: staking.filters.RewardClaimed(account), category: "reward" },
-        { filter: staking.filters.PrincipalWithdrawn(account), category: "withdrawal" },
-        { filter: staking.filters.ReferralWithdrawn(account), category: "referral-withdrawal" },
-        // A referral reward is generated when another wallet stakes with this wallet as referrer.
-        { filter: staking.filters.Staked(null, null, account), category: "referral" }
-      ];
-
-      const eventResults = await Promise.allSettled(
-        eventFilters.map(item => staking.queryFilter(item.filter, fromBlock, latestBlock))
-      );
-
+      const rawLogs = await loadLifetimeContractLogs();
+      const wallet = account.toLowerCase();
       const events = [];
-      historyPartialLoad = eventResults.some(result => result.status === "rejected");
+      const seen = new Set();
 
-      eventResults.forEach((result, index) => {
-        if (result.status !== "fulfilled") {
-          console.warn("NAVAA history event query failed:", eventFilters[index].category, result.reason);
-          return;
-        }
+      for (const raw of rawLogs) {
+        try {
+          const parsed = staking.interface.parseLog({
+            topics: raw.topics,
+            data: raw.data
+          });
+          if (!parsed) continue;
 
-        for (const event of result.value) {
-          const args = event.args;
-          const name = event.fragment.name;
+          const args = parsed.args;
+          const eventName = parsed.name;
+          const user = String(args.user || "").toLowerCase();
+          const referrer = eventName === "Staked"
+            ? String(args.referrer || "").toLowerCase()
+            : "";
 
-          if (eventFilters[index].category === "referral") {
-            let reward = 0n;
-            try { reward = BigInt(args.referralReward ?? 0); } catch (_) {}
-            if (reward <= 0n) continue;
-            events.push({
-              event,
-              category: "referral",
-              label: "Referral Reward Generated",
-              amount: formatAmount(reward) + " NAVAA"
-            });
+          let category = "";
+          let label = "";
+          let amountRaw = 0n;
+
+          if (eventName === "Staked" && user === wallet) {
+            category = "staking";
+            label = "NAVAA Staked";
+            amountRaw = BigInt(args.amount);
+          } else if (eventName === "Staked" && referrer === wallet) {
+            category = "referral";
+            label = "Referral Reward Generated";
+            amountRaw = BigInt(args.referralReward);
+            if (amountRaw <= 0n) continue;
+          } else if (eventName === "RewardClaimed" && user === wallet) {
+            category = "reward";
+            label = "Staking Reward Claimed";
+            amountRaw = BigInt(args.net);
+          } else if (eventName === "PrincipalWithdrawn" && user === wallet) {
+            category = "withdrawal";
+            label = "Principal Withdrawn";
+            amountRaw = BigInt(args.net);
+          } else if (eventName === "ReferralWithdrawn" && user === wallet) {
+            category = "referral-withdrawal";
+            label = "Referral Reward Withdrawn";
+            amountRaw = BigInt(args.net);
+          } else {
             continue;
           }
 
-          if (name === "Staked") {
-            events.push({
-              event, category: "staking", label: "NAVAA Staked",
-              amount: formatAmount(args.amount) + " NAVAA"
-            });
-          } else if (name === "RewardClaimed") {
-            events.push({
-              event, category: "reward", label: "Staking Reward Claimed",
-              amount: formatAmount(args.net) + " NAVAA"
-            });
-          } else if (name === "PrincipalWithdrawn") {
-            events.push({
-              event, category: "withdrawal", label: "Principal Withdrawn",
-              amount: formatAmount(args.net) + " NAVAA"
-            });
-          } else if (name === "ReferralWithdrawn") {
-            events.push({
-              event, category: "referral-withdrawal", label: "Referral Reward Withdrawn",
-              amount: formatAmount(args.net) + " NAVAA"
-            });
-          }
+          const txHash = raw.transaction_hash || raw.transactionHash;
+          const logIndex = Number(raw.index ?? raw.log_index ?? 0);
+          const uniqueKey = String(txHash).toLowerCase() + ":" + logIndex;
+          if (seen.has(uniqueKey)) continue;
+          seen.add(uniqueKey);
+
+          const event = {
+            args,
+            fragment: parsed.fragment,
+            blockNumber: Number(raw.block_number ?? raw.blockNumber),
+            transactionHash: txHash,
+            index: logIndex
+          };
+
+          events.push({
+            event,
+            category,
+            label,
+            amount: formatAmount(amountRaw) + " NAVAA"
+          });
+        } catch (parseError) {
+          console.warn("Skipping an unreadable NAVAA contract log:", parseError);
         }
-      });
+      }
 
       events.sort((a, b) => {
         if (a.event.blockNumber !== b.event.blockNumber) {
           return b.event.blockNumber - a.event.blockNumber;
         }
-        return (b.event.index ?? 0) - (a.event.index ?? 0);
+        return b.event.index - a.event.index;
       });
 
+      historyPartialLoad = false;
       historyEventsCache = events;
       const selected = document.querySelector("[data-history-filter].is-active")?.dataset.historyFilter || "all";
       renderHistoryFilter(selected);
     } catch (error) {
-      console.warn("NAVAA transaction history unavailable:", error);
+      console.error("NAVAA lifetime transaction history unavailable:", error);
+      historyPartialLoad = true;
       historyEventsCache = [];
       box.replaceChildren(emptyState(
         "History temporarily unavailable",
-        "The Polygon RPC could not load transaction events. Your staking and wallet functions are unaffected."
+        "The lifetime Polygon history service could not be reached. Please refresh and try again."
       ));
     }
   }
