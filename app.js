@@ -2640,15 +2640,13 @@ function bindWalletEvents() {
     const accountTopic=ethers.zeroPadValue(account,32).toLowerCase();
     try{
       const [stakeLogs,withdrawLogs]=await Promise.all([
-        // Fetch Staked logs by signature, then match the referrer from decoded
-        // event data. This avoids depending on the referrer being at a specific
-        // indexed-topic position across RPC implementations.
-        queryLogs({address:STAKE_ADDRESS,fromBlock:from,toBlock:to,topics:[STAKED_TOPIC]}),
+        // In the Staked event ABI, referrer is the third indexed argument:
+        // topic[0]=signature, topic[1]=user, topic[2]=positionId, topic[3]=referrer.
+        // Filter at the RPC so only this connected wallet's referral events are fetched.
+        queryLogs({address:STAKE_ADDRESS,fromBlock:from,toBlock:to,topics:[STAKED_TOPIC,null,null,accountTopic]}),
         queryLogs({address:STAKE_ADDRESS,fromBlock:from,toBlock:to,topics:[WITHDRAW_TOPIC,accountTopic]})
       ]);
-      const stakes=stakeLogs
-        .map(log=>({parsed:iface.parseLog(log),blockNumber:log.blockNumber,transactionHash:log.transactionHash,logIndex:log.index??log.logIndex}))
-        .filter(item=>String(item.parsed.args.referrer||'').toLowerCase()===account.toLowerCase());
+      const stakes=stakeLogs.map(log=>({parsed:iface.parseLog(log),blockNumber:log.blockNumber,transactionHash:log.transactionHash,logIndex:log.index??log.logIndex}));
       const withdrawals=withdrawLogs.map(log=>({parsed:iface.parseLog(log),blockNumber:log.blockNumber,transactionHash:log.transactionHash,logIndex:log.index??log.logIndex}));
       return {stakes,withdrawals};
     }catch(error){
