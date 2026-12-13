@@ -2075,8 +2075,10 @@ if (referralInput) {
 
     const allowed = filter === "all"
       ? historyEventsCache
-      : historyEventsCache.filter(item => item.category === filter ||
-          (filter === "withdrawal" && item.category === "referral-withdrawal"));
+      : historyEventsCache.filter(item =>
+          item.category === filter ||
+          ((filter === "withdrawal" || filter === "referral") && item.category === "referral-withdrawal")
+        );
 
     document.querySelectorAll("[data-history-filter]").forEach(button => {
       const selected = button.dataset.historyFilter === filter;
@@ -2248,6 +2250,12 @@ if (referralInput) {
   ========================================= */
 
   function bindEvents() {
+    document.querySelectorAll("[data-history-filter]").forEach(button => {
+      button.addEventListener("click", () => {
+        renderHistoryFilter(button.dataset.historyFilter || "all");
+      });
+    });
+
     const input = $("earnStakeAmount");
 
     /* Keep the existing Earn actions reachable above the mobile keyboard. */
