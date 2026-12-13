@@ -2099,7 +2099,7 @@ if (referralInput) {
       return;
     }
 
-    for (const item of allowed.slice(0, 100)) {
+    for (const item of allowed) {
       const event = item.event;
       const row = createElement("article", "history-transaction");
       const main = createElement("div", "history-transaction-main");
