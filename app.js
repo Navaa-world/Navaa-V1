@@ -2066,123 +2066,166 @@ if (referralInput) {
      RECENT TRANSACTION HISTORY
   ========================================= */
 
+  let historyEventsCache = [];
+  let historyPartialLoad = false;
+
+  function renderHistoryFilter(filter) {
+    const box = $("earnHistoryList");
+    if (!box) return;
+
+    const allowed = filter === "all"
+      ? historyEventsCache
+      : historyEventsCache.filter(item => item.category === filter ||
+          (filter === "withdrawal" && item.category === "referral-withdrawal"));
+
+    document.querySelectorAll("[data-history-filter]").forEach(button => {
+      const selected = button.dataset.historyFilter === filter;
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-selected", selected ? "true" : "false");
+    });
+
+    box.replaceChildren();
+
+    if (!allowed.length) {
+      box.appendChild(emptyState(
+        "No " + (filter === "all" ? "transactions" : filter + " activity") + " yet",
+        "When a matching transaction is confirmed on Polygon, it will appear here."
+      ));
+      if (historyPartialLoad) {
+        box.appendChild(createElement("p", "history-load-note", "Some event types could not be loaded. Refresh the page or try again later."));
+      }
+      return;
+    }
+
+    for (const item of allowed.slice(0, 100)) {
+      const event = item.event;
+      const row = createElement("article", "history-transaction");
+      const main = createElement("div", "history-transaction-main");
+      const title = createElement("strong", "history-transaction-title", item.label);
+      const meta = createElement("div", "history-transaction-meta",
+        "Block " + event.blockNumber + " · " + shorten(event.transactionHash));
+      main.append(title, meta);
+
+      const side = createElement("div", "history-transaction-side");
+      side.append(
+        createElement("strong", "history-transaction-amount", item.amount),
+        createElement("span", "history-transaction-status", "Confirmed")
+      );
+      row.append(main, side);
+
+      const link = createElement("a", "history-transaction-link", "View on PolygonScan");
+      link.href = "https://polygonscan.com/tx/" + event.transactionHash;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      row.appendChild(link);
+      box.appendChild(row);
+    }
+
+    const note = createElement(
+      "p",
+      "history-load-note",
+      "Showing up to 100 latest matching events from the recent Polygon scan range." +
+        (historyPartialLoad ? " Some event types may be missing because an RPC request failed." : "")
+    );
+    box.appendChild(note);
+  }
+
   async function loadHistory() {
     const box = $("earnHistoryList");
-    if (!box || !account || !staking || !provider) return;
+    if (!box || !account || !staking || !provider) {
+      if (box) box.replaceChildren(emptyState(
+        "Connect your wallet",
+        "Connect a Polygon wallet to view your transaction history."
+      ));
+      return;
+    }
 
-    box.replaceChildren(
-      createElement("div", "earn-empty-state", "Loading recent activity...")
-    );
+    box.replaceChildren(createElement("div", "account-loading", "Loading transaction history…"));
 
     try {
       const latestBlock = await provider.getBlockNumber();
-
-      const fromBlock = Math.max(
-        0,
-        latestBlock - HISTORY_BLOCK_WINDOW
-      );
+      const fromBlock = Math.max(0, latestBlock - HISTORY_BLOCK_WINDOW);
 
       const eventFilters = [
-        staking.filters.Staked(account),
-        staking.filters.RewardClaimed(account),
-        staking.filters.PrincipalWithdrawn(account),
-        staking.filters.ReferralWithdrawn(account)
+        { filter: staking.filters.Staked(account), category: "staking" },
+        { filter: staking.filters.RewardClaimed(account), category: "reward" },
+        { filter: staking.filters.PrincipalWithdrawn(account), category: "withdrawal" },
+        { filter: staking.filters.ReferralWithdrawn(account), category: "referral-withdrawal" },
+        // A referral reward is generated when another wallet stakes with this wallet as referrer.
+        { filter: staking.filters.Staked(null, null, account), category: "referral" }
       ];
 
       const eventResults = await Promise.allSettled(
-        eventFilters.map(filter =>
-          staking.queryFilter(filter, fromBlock, latestBlock)
-        )
+        eventFilters.map(item => staking.queryFilter(item.filter, fromBlock, latestBlock))
       );
 
       const events = [];
+      historyPartialLoad = eventResults.some(result => result.status === "rejected");
 
-      eventResults.forEach(result => {
-        if (result.status === "fulfilled") {
-          events.push(...result.value);
+      eventResults.forEach((result, index) => {
+        if (result.status !== "fulfilled") {
+          console.warn("NAVAA history event query failed:", eventFilters[index].category, result.reason);
+          return;
+        }
+
+        for (const event of result.value) {
+          const args = event.args;
+          const name = event.fragment.name;
+
+          if (eventFilters[index].category === "referral") {
+            let reward = 0n;
+            try { reward = BigInt(args.referralReward ?? 0); } catch (_) {}
+            if (reward <= 0n) continue;
+            events.push({
+              event,
+              category: "referral",
+              label: "Referral Reward Generated",
+              amount: formatAmount(reward) + " NAVAA"
+            });
+            continue;
+          }
+
+          if (name === "Staked") {
+            events.push({
+              event, category: "staking", label: "NAVAA Staked",
+              amount: formatAmount(args.amount) + " NAVAA"
+            });
+          } else if (name === "RewardClaimed") {
+            events.push({
+              event, category: "reward", label: "Staking Reward Claimed",
+              amount: formatAmount(args.net) + " NAVAA"
+            });
+          } else if (name === "PrincipalWithdrawn") {
+            events.push({
+              event, category: "withdrawal", label: "Principal Withdrawn",
+              amount: formatAmount(args.net) + " NAVAA"
+            });
+          } else if (name === "ReferralWithdrawn") {
+            events.push({
+              event, category: "referral-withdrawal", label: "Referral Reward Withdrawn",
+              amount: formatAmount(args.net) + " NAVAA"
+            });
+          }
         }
       });
 
       events.sort((a, b) => {
-        if (a.blockNumber !== b.blockNumber) {
-          return b.blockNumber - a.blockNumber;
+        if (a.event.blockNumber !== b.event.blockNumber) {
+          return b.event.blockNumber - a.event.blockNumber;
         }
-
-        return b.index - a.index;
+        return (b.event.index ?? 0) - (a.event.index ?? 0);
       });
 
-      box.replaceChildren();
-
-      if (!events.length) {
-        box.appendChild(
-          emptyState(
-            "No recent transactions",
-            "No matching events were found in the recent scan range."
-          )
-        );
-        return;
-      }
-
-      for (const event of events.slice(0, 30)) {
-        const name = event.fragment.name;
-        const args = event.args;
-
-        let label = name;
-        let amount = "—";
-
-        if (name === "Staked") {
-          label = "NAVAA Staked";
-          amount = formatAmount(args.amount) + " NAVAA";
-        }
-
-        if (name === "RewardClaimed") {
-          label = "Reward Claimed";
-          amount = formatAmount(args.net) + " NAVAA";
-        }
-
-        if (name === "PrincipalWithdrawn") {
-          label = "Principal Withdrawn";
-          amount = formatAmount(args.net) + " NAVAA";
-        }
-
-        if (name === "ReferralWithdrawn") {
-          label = "Referral Withdrawn";
-          amount = formatAmount(args.net) + " NAVAA";
-        }
-
-        const row = createElement("div", "earn-history-item");
-
-        row.append(
-          createElement("strong", "", label),
-          createElement("span", "", amount),
-          createElement("span", "", "Confirmed")
-        );
-
-        const details = createElement("div", "earn-history-item");
-        details.textContent =
-          "Block " + event.blockNumber +
-          " · " + shorten(event.transactionHash);
-
-        box.append(row, details);
-      }
-
-      const note = createElement(
-        "p",
-        "earn-history-note",
-        "Showing recent matching events from the last 500,000 Polygon blocks."
-      );
-
-      box.appendChild(note);
-
+      historyEventsCache = events;
+      const selected = document.querySelector("[data-history-filter].is-active")?.dataset.historyFilter || "all";
+      renderHistoryFilter(selected);
     } catch (error) {
-      console.warn("NAVAA history unavailable:", error);
-
-      box.replaceChildren(
-        emptyState(
-          "History temporarily unavailable",
-          "Your staking functions can still work. The wallet RPC did not provide event history."
-        )
-      );
+      console.warn("NAVAA transaction history unavailable:", error);
+      historyEventsCache = [];
+      box.replaceChildren(emptyState(
+        "History temporarily unavailable",
+        "The Polygon RPC could not load transaction events. Your staking and wallet functions are unaffected."
+      ));
     }
   }
 
