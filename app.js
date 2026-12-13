@@ -2505,13 +2505,15 @@ function bindWalletEvents() {
     }catch(error){console.warn('Could not restore NAVAA referral cache:',error);}
   }
   function renderDashboardEvents(stakes,withdrawals){
-    const lifetime=stakes.reduce((sum,x)=>sum+BigInt(x.parsed.args.referralReward||0),0n);
+    // Count only completed referral stakes that actually generated a reward.
+    const successfulReferrals=stakes.filter(x=>BigInt(x.parsed.args.referralReward||0)>0n);
+    const lifetime=successfulReferrals.reduce((sum,x)=>sum+BigInt(x.parsed.args.referralReward||0),0n);
     const withdrawn=withdrawals.reduce((sum,x)=>sum+BigInt(x.parsed.args.net||0),0n);
-    const unique=new Set(stakes.map(x=>String(x.parsed.args.user).toLowerCase()));
+    const unique=new Set(successfulReferrals.map(x=>String(x.parsed.args.user).toLowerCase()));
     setText('referLifetimeEarned',format(lifetime)+' NAVAA');
     setText('referTotalCount',String(unique.size));
     setText('referWithdrawn',format(withdrawn)+' NAVAA');
-    renderReferrals(stakes);renderHistory(stakes,withdrawals);
+    renderReferrals(successfulReferrals);renderHistory(successfulReferrals,withdrawals);
   }
 
   const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
@@ -2638,10 +2640,15 @@ function bindWalletEvents() {
     const accountTopic=ethers.zeroPadValue(account,32).toLowerCase();
     try{
       const [stakeLogs,withdrawLogs]=await Promise.all([
-        queryLogs({address:STAKE_ADDRESS,fromBlock:from,toBlock:to,topics:[STAKED_TOPIC,null,null,accountTopic]}),
+        // Fetch Staked logs by signature, then match the referrer from decoded
+        // event data. This avoids depending on the referrer being at a specific
+        // indexed-topic position across RPC implementations.
+        queryLogs({address:STAKE_ADDRESS,fromBlock:from,toBlock:to,topics:[STAKED_TOPIC]}),
         queryLogs({address:STAKE_ADDRESS,fromBlock:from,toBlock:to,topics:[WITHDRAW_TOPIC,accountTopic]})
       ]);
-      const stakes=stakeLogs.map(log=>({parsed:iface.parseLog(log),blockNumber:log.blockNumber,transactionHash:log.transactionHash,logIndex:log.index??log.logIndex}));
+      const stakes=stakeLogs
+        .map(log=>({parsed:iface.parseLog(log),blockNumber:log.blockNumber,transactionHash:log.transactionHash,logIndex:log.index??log.logIndex}))
+        .filter(item=>String(item.parsed.args.referrer||'').toLowerCase()===account.toLowerCase());
       const withdrawals=withdrawLogs.map(log=>({parsed:iface.parseLog(log),blockNumber:log.blockNumber,transactionHash:log.transactionHash,logIndex:log.index??log.logIndex}));
       return {stakes,withdrawals};
     }catch(error){
