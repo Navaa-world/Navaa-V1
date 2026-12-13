@@ -626,6 +626,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
 
   // Lifetime history is read from the Polygon Blockscout indexed contract logs.
   const HISTORY_LOGS_ENDPOINT = "https://polygon.blockscout.com/api/v2/addresses/" + STAKE_ADDRESS + "/logs";
+  const HISTORY_REWARD_SCAN_WINDOW = 10000;
 
   const TOKEN_ABI = [
     "function balanceOf(address) view returns (uint256)",
@@ -1645,8 +1646,8 @@ if (referralInput) {
           // Smaller ranges avoid Polygon RPC log-range limits that caused the
           // previous 500,000-block query to fail and hide all claimed rewards.
           const ranges = [];
-          for (let fromBlock = 0; fromBlock <= latestBlock; fromBlock += HISTORY_BLOCK_WINDOW) {
-            ranges.push([fromBlock, Math.min(latestBlock, fromBlock + HISTORY_BLOCK_WINDOW - 1)]);
+          for (let fromBlock = 0; fromBlock <= latestBlock; fromBlock += HISTORY_REWARD_SCAN_WINDOW) {
+            ranges.push([fromBlock, Math.min(latestBlock, fromBlock + HISTORY_REWARD_SCAN_WINDOW - 1)]);
           }
           for (let i = 0; i < ranges.length; i += 4) {
             const batch = await Promise.all(ranges.slice(i, i + 4).map(([fromBlock, toBlock]) =>
