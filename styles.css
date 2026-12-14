@@ -5996,7 +5996,10 @@ body:has(#pageRefer.active) .refer-header-actions{
 .refer-share-sheet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;padding:20px 2px 16px}
 .refer-share-sheet-grid button{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;border:0;background:transparent;color:var(--text);cursor:pointer}
 .refer-sheet-app{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--surface-2,var(--bg));font-size:23px;font-weight:700}
-.refer-sheet-whatsapp{color:#20b86a}.refer-sheet-telegram{color:#279bd7}.refer-sheet-x{color:var(--text)}.refer-sheet-facebook{color:#2783e8}.refer-sheet-instagram{color:#d45b9d}.refer-sheet-copy{color:var(--rf-accent)}
+.refer-sheet-app svg{display:block;width:27px;height:27px}
+.refer-sheet-whatsapp{color:#25D366}.refer-sheet-telegram{color:#279bd7}.refer-sheet-x{color:var(--text)}.refer-sheet-facebook{color:#2783e8}.refer-sheet-instagram{color:#D62976}.refer-sheet-copy{color:var(--rf-accent)}
+.refer-sheet-whatsapp svg{width:30px;height:30px}
+.refer-sheet-instagram svg{width:30px;height:30px}
 .refer-share-sheet-grid small{font-size:11px;color:var(--text)}
 .refer-share-more-btn{width:100%;min-height:44px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:600}
 body.refer-share-open{overflow:hidden}
@@ -6226,3 +6229,9 @@ body.refer-share-open{overflow:hidden}
   #pageRefer .refer-link-panel .refer-inline-copy-btn,
   #pageRefer .refer-link-panel .refer-invite-btn{transition:none}
 }
+
+
+/* 2026-12-14: Referral claim confirmation uses the existing Binance-style success modal */
+#referClaimSuccessModal{z-index:10070}
+#referClaimSuccessModal .transfer-success-card{width:min(100%,420px)}
+#referClaimSuccessModal .transfer-success-detail strong{max-width:72%;font-size:11px}
