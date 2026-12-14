@@ -6293,3 +6293,69 @@ body.refer-share-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   #pageDashboard .dashboard-connect-btn{transition:none}
 }
+
+
+/* 2026-12-14: My Holding Status — nested Staking Details and position controls */
+#pagePositions .positions-holding-toggle{display:flex;justify-content:space-between;cursor:default}
+#pagePositions .positions-holding-summary{padding:0 15px 5px}
+#pagePositions .positions-staking-details-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  min-height:42px;padding:8px 15px;border:0;background:transparent;color:var(--text);
+  font:500 13px/1.3 'BinancePlex',sans-serif;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#pagePositions .positions-staking-details-label{color:var(--text);font-size:13px;font-weight:550}
+#pagePositions .positions-staking-details-chevron{
+  display:grid;place-items:center;width:23px;height:23px;flex:0 0 23px;
+  color:#fff;background:#263449;border-radius:50%;transition:transform .2s ease;
+}
+#pagePositions .positions-staking-details-chevron svg{
+  width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round
+}
+#pagePositions .positions-holding-card.is-expanded .positions-staking-details-chevron{transform:rotate(180deg)}
+#pagePositions .positions-staking-details{
+  padding:2px 15px 13px;border-top:1px solid var(--line);
+  animation:positionsHoldingExpand .2s ease both
+}
+#pagePositions .positions-staking-details[hidden]{display:none!important}
+#pagePositions .positions-staking-date-row{
+  display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+  align-items:start;gap:12px;padding:9px 0
+}
+#pagePositions .positions-staking-date-label{color:var(--muted);font-size:12px;font-weight:500}
+#pagePositions .positions-staking-date-value{
+  min-width:0;color:var(--text);font-size:12px;font-weight:550;
+  text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+#pagePositions .positions-staking-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px
+}
+#pagePositions .positions-staking-action{
+  min-width:0;min-height:34px;padding:7px 12px;border:0;border-radius:0;
+  font:550 12px/1.2 'BinancePlex',sans-serif;cursor:pointer;
+  transition:opacity .18s ease,filter .18s ease;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+#pagePositions .positions-staking-redeem{background:#18a879;color:#fff}
+#pagePositions .positions-staking-claim{background:#d9a928;color:#111827}
+#pagePositions .positions-staking-action:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.55)}
+#pagePositions .positions-staking-action:focus-visible,
+#pagePositions .positions-staking-details-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){
+  #pagePositions .positions-holding-summary{padding:0 11px 4px}
+  #pagePositions .positions-staking-details-toggle{min-height:40px;padding:8px 11px;font-size:12px}
+  #pagePositions .positions-staking-details{padding:2px 11px 11px}
+  #pagePositions .positions-staking-date-row{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:8px;padding:8px 0}
+  #pagePositions .positions-staking-date-label,#pagePositions .positions-staking-date-value{font-size:11px}
+  #pagePositions .positions-staking-action{min-height:33px;padding:7px 8px;font-size:11px}
+}
+@media(max-width:360px){
+  #pagePositions .positions-staking-date-row{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:6px}
+  #pagePositions .positions-staking-date-label,#pagePositions .positions-staking-date-value{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #pagePositions .positions-staking-details{animation:none}
+  #pagePositions .positions-staking-details-chevron,
+  #pagePositions .positions-staking-action{transition:none}
+}
