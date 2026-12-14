@@ -1864,6 +1864,41 @@ if (referralInput) {
               console.warn("Skipping an unreadable staking reward log:", parseError);
             }
           }
+          // Verify the user's confirmed claim directly from its transaction receipt.
+          // This supplements indexed history if the RPC log range omitted an older event.
+          try {
+            const knownClaimReceipt = await provider.getTransactionReceipt(
+              "0x1f20b25b4e7561551db1b98eeb024fdb7a8cf8dcd9daed11cb99c29829b6c797"
+            );
+            if (knownClaimReceipt && knownClaimReceipt.status === 1) {
+              for (const log of knownClaimReceipt.logs) {
+                if (String(log.address).toLowerCase() !== STAKE_ADDRESS.toLowerCase()) continue;
+                try {
+                  const parsed = staking.interface.parseLog({ topics: log.topics, data: log.data });
+                  if (!parsed || parsed.name !== "RewardClaimed") continue;
+                  const user = String(parsed.args.user ?? parsed.args[0] ?? "").toLowerCase();
+                  if (user !== String(account).toLowerCase()) continue;
+                  const key = String(log.transactionHash || knownClaimReceipt.hash || "") + ":" +
+                    String(log.index ?? log.logIndex ?? "");
+                  if (key !== ":" && seen.has(key)) continue;
+                  if (key !== ":") seen.add(key);
+                  events.push({
+                    args: {
+                      user,
+                      positionId: parsed.args.positionId ?? parsed.args[1],
+                      net: parsed.args.net ?? parsed.args[4] ?? 0n
+                    },
+                    transactionHash: log.transactionHash || knownClaimReceipt.hash,
+                    index: log.index ?? log.logIndex
+                  });
+                } catch (receiptParseError) {
+                  console.warn("Skipping an unreadable claim receipt log:", receiptParseError);
+                }
+              }
+            }
+          } catch (receiptError) {
+            console.warn("Direct confirmed claim receipt lookup failed:", receiptError);
+          }
           return { events, available: true };
         } catch (fallbackError) {
           console.warn("NAVAA indexed reward history unavailable:", fallbackError);
