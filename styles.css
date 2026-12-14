@@ -6069,3 +6069,160 @@ body.refer-share-open{overflow:hidden}
 @media(max-width:480px){
   #pageRefer .refer-invite-btn{min-width:142px}
 }
+
+
+/* 2026-12-14: Refer invite-link panel — responsive layout polish (CSS only) */
+#pageRefer .refer-link-panel{
+  width:min(100%,780px);
+  min-width:0;
+  margin:clamp(14px,2.4vw,24px) auto 0;
+  padding:clamp(16px,3vw,28px);
+  border:1px solid var(--rf-line);
+  border-radius:18px;
+  background:var(--rf-card);
+  box-shadow:0 10px 30px rgba(0,0,0,.09);
+}
+#pageRefer .refer-link-panel .refer-panel-heading{
+  justify-content:center;
+  margin:0 0 clamp(16px,2.4vw,22px);
+  text-align:center;
+}
+#pageRefer .refer-link-panel .refer-panel-heading h2{
+  font-size:clamp(17px,2vw,20px);
+  line-height:1.35;
+  font-weight:600;
+  letter-spacing:.1px;
+}
+#pageRefer .refer-link-panel .refer-field-label{
+  margin:0 0 9px 2px;
+  color:var(--rf-muted);
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:.15px;
+}
+#pageRefer .refer-link-panel .refer-link-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 46px;
+  align-items:stretch;
+  gap:9px;
+  width:100%;
+  min-width:0;
+}
+#pageRefer .refer-link-panel .refer-link-row input{
+  display:block;
+  width:100%;
+  min-width:0;
+  height:48px;
+  padding:0 14px;
+  border:1px solid var(--rf-line);
+  border-radius:11px;
+  background:var(--rf-bg);
+  color:var(--rf-text);
+  font-size:clamp(11px,1.4vw,13px);
+  line-height:1.3;
+  letter-spacing:0;
+  outline:none;
+}
+#pageRefer .refer-link-panel .refer-link-row input:focus-visible{
+  border-color:var(--rf-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--rf-accent) 16%,transparent);
+}
+#pageRefer .refer-link-panel .refer-inline-copy-btn{
+  width:46px;
+  height:48px;
+  min-height:48px;
+  flex-basis:46px;
+  border:1px solid var(--rf-line);
+  border-radius:11px;
+  background:var(--rf-bg);
+  color:var(--rf-text);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+#pageRefer .refer-link-panel .refer-inline-copy-btn:not(:disabled):hover{
+  border-color:var(--rf-accent);
+  background:color-mix(in srgb,var(--rf-accent) 9%,var(--rf-bg));
+}
+#pageRefer .refer-link-panel .refer-inline-copy-btn:not(:disabled):active{
+  transform:scale(.96);
+}
+#pageRefer .refer-link-panel .refer-link-status{
+  min-height:16px;
+  margin:7px 2px 0;
+  overflow-wrap:anywhere;
+}
+#pageRefer .refer-link-panel .refer-invite-action-row{
+  width:100%;
+  margin:clamp(14px,2.2vw,20px) 0 4px;
+}
+#pageRefer .refer-link-panel .refer-invite-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:min(100%,260px);
+  min-width:0;
+  min-height:48px;
+  padding:0 28px;
+  border:1px solid #F0B90B;
+  border-radius:12px;
+  background:linear-gradient(180deg,#F8C928 0%,#F0B90B 100%);
+  color:#171717;
+  font-family:'BinancePlex',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:.15px;
+  box-shadow:0 6px 18px rgba(240,185,11,.19),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#pageRefer .refer-link-panel .refer-invite-btn:not(:disabled):hover{
+  filter:brightness(1.035);
+  box-shadow:0 8px 22px rgba(240,185,11,.25),inset 0 1px 0 rgba(255,255,255,.3);
+}
+#pageRefer .refer-link-panel .refer-invite-btn:not(:disabled):active{
+  transform:translateY(1px) scale(.99);
+  box-shadow:0 3px 10px rgba(240,185,11,.16);
+}
+#pageRefer .refer-link-panel .refer-invite-btn:focus-visible,
+#pageRefer .refer-link-panel .refer-inline-copy-btn:focus-visible{
+  outline:2px solid var(--rf-accent);
+  outline-offset:3px;
+}
+#pageRefer .refer-link-panel .refer-invite-btn:disabled{
+  opacity:.48;
+  box-shadow:none;
+  filter:saturate(.65);
+}
+#pageRefer .refer-link-panel .refer-social-section{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  margin:clamp(16px,2.4vw,22px) auto 0;
+}
+@media(max-width:600px){
+  #pageRefer .refer-link-panel{
+    width:100%;
+    margin-top:14px;
+    padding:18px 15px 17px;
+    border-radius:15px;
+  }
+  #pageRefer .refer-link-panel .refer-panel-heading{margin-bottom:17px}
+  #pageRefer .refer-link-panel .refer-link-row{grid-template-columns:minmax(0,1fr) 44px;gap:8px}
+  #pageRefer .refer-link-panel .refer-link-row input{height:46px;padding:0 11px;font-size:11px}
+  #pageRefer .refer-link-panel .refer-inline-copy-btn{width:44px;height:46px;min-height:46px;flex-basis:44px}
+  #pageRefer .refer-link-panel .refer-invite-action-row{margin-top:15px}
+  #pageRefer .refer-link-panel .refer-invite-btn{width:100%;max-width:none;min-height:47px}
+}
+@media(max-width:360px){
+  #pageRefer .refer-link-panel{padding:15px 12px}
+  #pageRefer .refer-link-panel .refer-link-row{grid-template-columns:minmax(0,1fr) 42px;gap:7px}
+  #pageRefer .refer-link-panel .refer-link-row input{padding:0 9px;font-size:10px}
+  #pageRefer .refer-link-panel .refer-inline-copy-btn{width:42px;flex-basis:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  #pageRefer .refer-link-panel .refer-inline-copy-btn,
+  #pageRefer .refer-link-panel .refer-invite-btn{transition:none}
+}
