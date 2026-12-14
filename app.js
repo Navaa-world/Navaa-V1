@@ -1639,7 +1639,7 @@ if (referralInput) {
       redeem.addEventListener("click", () => withdrawPrincipal(BigInt(holding.number) - 1n));
       const claim = createElement("button", "positions-staking-action positions-staking-claim", "Claim");
       claim.type = "button";
-      claim.dataset.contractReady = String(!holding.withdrawn && BigInt(holding.rewardRaw) > 0n &&
+      claim.dataset.contractReady = String(BigInt(holding.rewardRaw) > 0n &&
         holding.nextClaimAt !== null && BigInt(holding.nextClaimAt) <= currentTime());
       claim.disabled = claim.dataset.contractReady !== "true";
       claim.addEventListener("click", () => claimStakingReward(BigInt(holding.number) - 1n));
