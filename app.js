@@ -1888,6 +1888,7 @@ if (referralInput) {
                     args: {
                       user,
                       positionId: parsed.args.positionId ?? parsed.args[1],
+                      gross: parsed.args.gross ?? parsed.args[2] ?? 0n,
                       net: parsed.args.net ?? parsed.args[4] ?? 0n
                     },
                     transactionHash: log.transactionHash || knownClaimReceipt.hash,
