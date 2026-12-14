@@ -1798,7 +1798,7 @@ if (referralInput) {
         let rpcAvailable = false;
         try {
           const latestBlock = await provider.getBlockNumber();
-          const filter = staking.filters.RewardClaimed(account);
+          const filter = staking.filters.RewardClaimed();
           const ranges = [];
           for (let fromBlock = 0; fromBlock <= latestBlock; fromBlock += HISTORY_REWARD_SCAN_WINDOW) {
             ranges.push([fromBlock, Math.min(latestBlock, fromBlock + HISTORY_REWARD_SCAN_WINDOW - 1)]);
@@ -1823,8 +1823,8 @@ if (referralInput) {
           console.warn("NAVAA reward-claim RPC history failed; checking indexed Polygon logs.", eventError);
         }
 
-        let indexedAvailable = false;
-        // Source 2: complete indexed logs emitted by the staking contract.
+        // Always merge indexed lifetime logs: some RPCs return an incomplete
+        // empty result for old logs without throwing an error.
         try {
           const rawLogs = await loadLifetimeContractLogs();
           const wallet = String(account).toLowerCase();
@@ -1852,28 +1852,10 @@ if (referralInput) {
               console.warn("Skipping an unreadable staking reward log:", parseError);
             }
           }
-          indexedAvailable = true;
-        } catch (fallbackError) {
-          console.warn("NAVAA indexed contract logs unavailable:", fallbackError);
-        }
-
-        // Source 3: independently discover claim calls from this wallet's
-        // lifetime transaction history, then read their transaction receipts.
-        // This catches older claim logs even if the contract-wide log index is
-        // delayed, incomplete, or an RPC silently omits historical events.
-        try {
-          const walletClaimEvents = await loadWalletClaimEventsFromBlockscout(account);
-          for (const event of walletClaimEvents) {
-            const key = String(event.transactionHash || "").toLowerCase() + ":" +
-              String(event.index ?? event.logIndex ?? "");
-            if (key !== ":" && seen.has(key)) continue;
-            if (key !== ":") seen.add(key);
-            events.push(event);
-          }
           return { events, available: true };
-        } catch (walletHistoryError) {
-          console.warn("NAVAA wallet claim-transaction fallback unavailable:", walletHistoryError);
-          return { events, available: rpcAvailable || indexedAvailable };
+        } catch (fallbackError) {
+          console.warn("NAVAA indexed reward history unavailable:", fallbackError);
+          return { events, available: rpcAvailable };
         }
       })();
       const positionReadsPromise = Promise.all(Array.from({ length: positionCount }, (_, index) => {
@@ -2378,127 +2360,6 @@ if (referralInput) {
         (historyPartialLoad ? " Some event types may be missing because an RPC request failed." : "")
     );
     box.appendChild(note);
-  }
-
-  async function loadWalletClaimEventsFromBlockscout(walletAddress) {
-    const wallet = String(walletAddress).toLowerCase();
-    const claimSelector = ethers.id("claimStakingReward(uint256)").slice(0, 10).toLowerCase();
-    const txUrlBase = "https://polygon.blockscout.com/api/v2/addresses/" + wallet + "/transactions";
-    const txItems = [];
-    let nextParams = null;
-    const seenCursors = new Set();
-
-    // Read the wallet's own transaction list, not every transaction emitted
-    // by the staking contract. Only claimStakingReward calls are followed.
-    do {
-      const url = new URL(txUrlBase);
-      if (nextParams) {
-        Object.entries(nextParams).forEach(([key, value]) => {
-          if (value !== null && value !== undefined) url.searchParams.set(key, String(value));
-        });
-      }
-      let response;
-      let lastError;
-      for (let attempt = 0; attempt < 4; attempt++) {
-        try {
-          response = await fetch(url.toString(), {
-            method: "GET",
-            headers: { "accept": "application/json" },
-            cache: "no-store"
-          });
-          if (response.ok) break;
-          if (response.status === 429 || response.status >= 500) {
-            await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
-            continue;
-          }
-          throw new Error("Wallet transaction history returned HTTP " + response.status);
-        } catch (error) {
-          lastError = error;
-          if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
-        }
-      }
-      if (!response || !response.ok) throw lastError || new Error("Could not load wallet transactions.");
-      const payload = await response.json();
-      if (!Array.isArray(payload.items)) throw new Error("Wallet transaction history response was incomplete.");
-      txItems.push(...payload.items);
-      nextParams = payload.next_page_params || null;
-      if (nextParams) {
-        const cursor = JSON.stringify(nextParams);
-        if (seenCursors.has(cursor)) throw new Error("Wallet transaction history pagination repeated a cursor.");
-        seenCursors.add(cursor);
-      }
-    } while (nextParams);
-
-    const claimTransactions = txItems.filter(tx => {
-      const to = String(tx.to?.hash || tx.to || "").toLowerCase();
-      const input = String(tx.raw_input || tx.input || tx.method_id || "").toLowerCase();
-      return to === STAKE_ADDRESS.toLowerCase() && input.startsWith(claimSelector);
-    });
-
-    const claimEvents = [];
-    const seenLogs = new Set();
-    for (let i = 0; i < claimTransactions.length; i += 4) {
-      const batch = await Promise.all(claimTransactions.slice(i, i + 4).map(async tx => {
-        const hash = String(tx.hash || tx.transaction_hash || "");
-        if (!hash) return [];
-        const url = "https://polygon.blockscout.com/api/v2/transactions/" + hash + "/logs";
-        let response;
-        let lastError;
-        for (let attempt = 0; attempt < 4; attempt++) {
-          try {
-            response = await fetch(url, {
-              method: "GET",
-              headers: { "accept": "application/json" },
-              cache: "no-store"
-            });
-            if (response.ok) break;
-            if (response.status === 429 || response.status >= 500) {
-              await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
-              continue;
-            }
-            throw new Error("Claim transaction logs returned HTTP " + response.status);
-          } catch (error) {
-            lastError = error;
-            if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
-          }
-        }
-        if (!response || !response.ok) throw lastError || new Error("Could not load claim transaction logs.");
-        const payload = await response.json();
-        if (!Array.isArray(payload.items)) throw new Error("Claim transaction logs response was incomplete.");
-        const matches = [];
-        for (const raw of payload.items) {
-          try {
-            const parsed = staking.interface.parseLog({ topics: raw.topics, data: raw.data });
-            if (!parsed || parsed.name !== "RewardClaimed") continue;
-            const user = String(parsed.args.user ?? parsed.args[0] ?? "").toLowerCase();
-            if (user !== wallet) continue;
-            const positionId = parsed.args.positionId ?? parsed.args[1];
-            const net = parsed.args.net ?? parsed.args[4] ?? 0n;
-            const index = String(raw.index ?? raw.log_index ?? "");
-            const key = hash.toLowerCase() + ":" + index;
-            matches.push({
-              key,
-              event: {
-                args: { user, positionId, net },
-                transactionHash: hash,
-                index
-              }
-            });
-          } catch (parseError) {
-            console.warn("Could not decode a claim transaction log:", parseError);
-          }
-        }
-        return matches;
-      }));
-      for (const matches of batch) {
-        for (const item of matches) {
-          if (item.key !== ":" && seenLogs.has(item.key)) continue;
-          if (item.key !== ":") seenLogs.add(item.key);
-          claimEvents.push(item.event);
-        }
-      }
-    }
-    return claimEvents;
   }
 
   async function loadLifetimeContractLogs() {
