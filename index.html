@@ -149,6 +149,11 @@
     
       
   
+      <!-- NAVAA SEND / RECEIVE QUICK ACTIONS -->
+      <section class="transfer-quick-actions" aria-label="Send or receive NAVAA">
+        <button class="transfer-quick-btn" type="button" data-dashboard-page="transfer" data-transfer-tab="send"><strong>↗ Send</strong><small>Transfer NAVAA</small></button>
+        <button class="transfer-quick-btn" type="button" data-dashboard-page="transfer" data-transfer-tab="receive"><strong>↙ Receive</strong><small>Get NAVAA</small></button>
+      </section>
       <!-- NAVAA DASHBOARD: STAKING OVERVIEW -->
       <section class="dashboard-section dashboard-staking-section" aria-labelledby="dashboardStakingTitle">
         <div class="dashboard-section-heading"><h2 id="dashboardStakingTitle">My Staking Overview</h2><button class="dashboard-view-link dashboard-staking-arrow" type="button" data-dashboard-page="positions" aria-label="Open all staking positions"><span aria-hidden="true">›</span></button></div>
@@ -210,6 +215,22 @@
   </section>
 
       <!--================== END CONNECT WALLET : NAVAA BALANCE ================--->
+      <section class="app-page" id="pageTransfer">
+        <div class="transfer-page">
+          <header class="transfer-header"><button class="transfer-back" type="button" id="transferBackBtn">←</button><h1>Transfer NAVAA</h1><span></span></header>
+          <div class="transfer-tabs"><button id="transferSendTab" class="transfer-tab active">Send</button><button id="transferReceiveTab" class="transfer-tab">Receive</button></div>
+          <section class="transfer-panel" id="transferSendPanel">
+            <div class="transfer-balance-line">Available balance <strong><span id="transferAvailableBalance">—</span> NAVAA</strong></div>
+            <label class="transfer-label" for="transferRecipient">Recipient address</label><input class="transfer-input" id="transferRecipient" placeholder="Polygon wallet address" autocomplete="off">
+            <label class="transfer-label" for="transferAmount">Amount (NAVAA)</label><div class="transfer-amount-wrap"><input class="transfer-input" id="transferAmount" type="number" min="0" step="any" placeholder="0.00"><button id="transferMaxBtn" type="button">MAX</button></div>
+            <p class="transfer-network-note">Polygon Mainnet · Network gas is paid separately in POL.</p><button class="transfer-submit" id="transferSendBtn" disabled>Send NAVAA</button><p class="transfer-status" id="transferSendStatus">Connect wallet to send NAVAA.</p>
+          </section>
+          <section class="transfer-panel" id="transferReceivePanel" hidden>
+            <div class="transfer-qr-wrap"><div id="transferQrCode"></div></div><h2>Receive NAVAA</h2><p class="transfer-muted">Share your Polygon wallet address to receive NAVAA.</p>
+            <div class="transfer-address-box"><span id="transferReceiveAddress">Connect wallet to view address</span><button id="transferCopyAddressBtn" disabled>Copy</button></div><p class="transfer-network-note">Only send NAVAA on Polygon Mainnet to this address.</p><p class="transfer-status" id="transferReceiveStatus"></p>
+          </section>
+        </div>
+      </section>
       <!--==========================================================
                      EARN PAGE | Staking : Design 
       =============================================================-->
@@ -647,7 +668,8 @@
           JAVASCRIPT : Wallet Balance 
     ===============================================--->
     <!-- Application logic moved to app.js -->
-  <script src="app.js?v=49"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="app.js?v=50"></script>
   <script src="exchange.js?v=3"></script>
 </body>
 </html>
