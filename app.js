@@ -838,7 +838,7 @@ function getReferralLink() {
         copy.disabled = value || !account || !canGenerateReferralLink;
      }
 
-    document.querySelectorAll(".position-card-actions button").forEach(button => {
+    document.querySelectorAll(".position-card-actions button, .positions-staking-actions button").forEach(button => {
       button.disabled = value || button.dataset.contractReady !== "true";
     });
   }
@@ -1574,11 +1574,7 @@ if (referralInput) {
     }
     for (const holding of holdings) {
       const group = createElement("section", "positions-asset-group positions-holding-card");
-      const toggle = createElement("button", "positions-asset-toggle positions-holding-toggle");
-      const detailsId = "positionsHoldingDetails" + holding.number;
-      toggle.type = "button";
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-controls", detailsId);
+      const header = createElement("div", "positions-asset-toggle positions-holding-toggle");
       const identity = createElement("span", "positions-asset-identity");
       const logo = createElement("img", "positions-asset-logo");
       logo.src = "https://navaa-world.github.io/Navaa-official3/input-logo.png";
@@ -1592,15 +1588,9 @@ if (referralInput) {
       const usdtValue = createElement("small", "positions-holding-usdt", "— USDT");
       usdtValue.dataset.principalRaw = holding.principalRaw;
       amountWrap.append(amount, usdtValue);
-      const chevron = createElement("span", "positions-asset-chevron");
-      chevron.setAttribute("aria-hidden", "true");
-      chevron.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
-      toggle.append(identity, amountWrap, chevron);
+      header.append(identity, amountWrap);
 
-      const details = createElement("div", "positions-asset-details positions-holding-details");
-      details.id = detailsId;
-      details.hidden = true;
-      const item = createElement("article", "positions-asset-detail");
+      const summary = createElement("div", "positions-holding-summary");
       const lockedRow = createElement("div", "positions-asset-metric-row positions-asset-locked-row");
       const lockedLabelGroup = createElement("span", "positions-asset-metric-label-group");
       lockedLabelGroup.append(createElement("span", "positions-asset-metric-label", "Locked"));
@@ -1619,16 +1609,51 @@ if (referralInput) {
       cumulative.dataset.unlockTime = holding.unlocksAt;
       cumulative.dataset.withdrawn = String(holding.withdrawn);
       interestRow.append(createElement("span", "positions-asset-metric-label", "Cumulative Interest"), cumulative);
-      item.append(lockedRow, aprRow, interestRow);
-      details.appendChild(item);
+      summary.append(lockedRow, aprRow, interestRow);
 
-      toggle.addEventListener("click", () => {
-        const expanded = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", String(!expanded));
+      const detailsToggle = createElement("button", "positions-staking-details-toggle");
+      const detailsId = "positionsStakingDetails" + holding.number;
+      detailsToggle.type = "button";
+      detailsToggle.setAttribute("aria-expanded", "false");
+      detailsToggle.setAttribute("aria-controls", detailsId);
+      detailsToggle.append(createElement("span", "positions-staking-details-label", "Staking Details"));
+      const chevron = createElement("span", "positions-staking-details-chevron");
+      chevron.setAttribute("aria-hidden", "true");
+      chevron.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+      detailsToggle.appendChild(chevron);
+
+      const details = createElement("div", "positions-staking-details");
+      details.id = detailsId;
+      details.hidden = true;
+      const startRow = createElement("div", "positions-staking-date-row");
+      startRow.append(createElement("span", "positions-staking-date-label", "Staking Date"),
+        createElement("strong", "positions-staking-date-value", formatDate(holding.startedAt)));
+      const endRow = createElement("div", "positions-staking-date-row");
+      endRow.append(createElement("span", "positions-staking-date-label", "Interest End Date"),
+        createElement("strong", "positions-staking-date-value", formatDate(holding.unlocksAt)));
+      const actions = createElement("div", "positions-staking-actions");
+      const redeem = createElement("button", "positions-staking-action positions-staking-redeem", "Redeem");
+      redeem.type = "button";
+      redeem.dataset.contractReady = String(!holding.withdrawn && BigInt(holding.unlocksAt) <= currentTime());
+      redeem.disabled = redeem.dataset.contractReady !== "true";
+      redeem.addEventListener("click", () => withdrawPrincipal(BigInt(holding.number) - 1n));
+      const claim = createElement("button", "positions-staking-action positions-staking-claim", "Claim");
+      claim.type = "button";
+      claim.dataset.contractReady = String(!holding.withdrawn && BigInt(holding.rewardRaw) > 0n &&
+        holding.nextClaimAt !== null && BigInt(holding.nextClaimAt) <= currentTime());
+      claim.disabled = claim.dataset.contractReady !== "true";
+      claim.addEventListener("click", () => claimStakingReward(BigInt(holding.number) - 1n));
+      actions.append(redeem, claim);
+      details.append(startRow, endRow, actions);
+
+      detailsToggle.addEventListener("click", () => {
+        const expanded = detailsToggle.getAttribute("aria-expanded") === "true";
+        detailsToggle.setAttribute("aria-expanded", String(!expanded));
         details.hidden = expanded;
         group.classList.toggle("is-expanded", !expanded);
       });
-      group.append(toggle, details);
+
+      group.append(header, summary, detailsToggle, details);
       root.appendChild(group);
     }
   }
@@ -1727,6 +1752,8 @@ if (referralInput) {
           principal: formatAmount(principal),
           principalRaw: principal.toString(),
           cumulativeRaw: (claimed + reward).toString(),
+          rewardRaw: reward.toString(),
+          nextClaimAt: nextClaim === null || nextClaim === undefined ? null : nextClaim.toString(),
           startedAt: started.toString(),
           unlocksAt: unlocksAt.toString(),
           liveBaseTime: Math.floor(Date.now() / 1000).toString(),
@@ -1993,6 +2020,33 @@ if (referralInput) {
     } catch (error) {
       setStatus(showError(error), true);
 
+    } finally {
+      setBusy(false);
+      await refreshDashboard();
+      await loadHistory();
+    }
+  }
+
+  async function claimStakingReward(positionId) {
+    if (busy) return;
+    try {
+      if (!account || !staking) throw new Error("Connect your wallet first.");
+      const [reward, nextClaim] = await Promise.all([
+        staking.previewReward(account, positionId),
+        staking.nextRewardClaimAt(account)
+      ]);
+      if (reward <= 0n) throw new Error("No staking reward is currently available for this position.");
+      if (currentTime() < nextClaim) {
+        throw new Error("The 30-day reward claim cooldown is not complete yet.");
+      }
+      setBusy(true);
+      setStatus("Please confirm staking reward claim...");
+      const tx = await staking.claimStakingReward(positionId);
+      setStatus("Reward claim submitted. Waiting for blockchain confirmation...");
+      await tx.wait();
+      setStatus("Staking reward claimed successfully. Contract claim fee is 0.5%.");
+    } catch (error) {
+      setStatus(showError(error), true);
     } finally {
       setBusy(false);
       await refreshDashboard();
