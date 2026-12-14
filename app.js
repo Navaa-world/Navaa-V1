@@ -1617,7 +1617,8 @@ if (referralInput) {
           const accrualEnd = withdrawn ? baseTime : Math.min(now, unlockTime);
           const elapsed = BigInt(Math.max(0, accrualEnd - baseTime));
           const growth = principal * DAILY_RATE * elapsed / (10n ** 18n * 86400n);
-          const accruedTotal = cumulativeRaw + growth;
+          const claimedRaw = BigInt(value.dataset.claimedRaw || "0");
+          const accruedTotal = cumulativeRaw + growth + claimedRaw;
           value.textContent = formatAmount(totalReward > accruedTotal ? totalReward - accruedTotal : 0n, 10);
         } catch (error) {
           console.warn("NAVAA live reserve reward update failed:", error);
@@ -1724,10 +1725,11 @@ if (referralInput) {
       const reserveRow = createElement("div", "positions-staking-date-row");
       const reserveValue = createElement("strong", "positions-staking-date-value positions-staking-reserve-reward",
         holding.claimedHistoryAvailable
-          ? formatAmount(BigInt(holding.totalRewardRaw) > BigInt(holding.cumulativeRaw)
-              ? BigInt(holding.totalRewardRaw) - BigInt(holding.cumulativeRaw) : 0n, 10)
+          ? formatAmount(BigInt(holding.totalRewardRaw) > (BigInt(holding.cumulativeRaw) + BigInt(holding.claimedRaw))
+              ? BigInt(holding.totalRewardRaw) - BigInt(holding.cumulativeRaw) - BigInt(holding.claimedRaw) : 0n, 10)
           : "—");
       reserveValue.dataset.totalRewardRaw = holding.totalRewardRaw;
+      reserveValue.dataset.claimedRaw = holding.claimedRaw;
       reserveValue.dataset.historyAvailable = String(holding.claimedHistoryAvailable);
       reserveRow.append(createElement("span", "positions-staking-date-label", "Reserve Reward"), reserveValue);
       const claimedRow = createElement("div", "positions-staking-date-row");
@@ -1951,7 +1953,7 @@ if (referralInput) {
           number: (i + 1n).toString(),
           principal: formatAmount(principal),
           principalRaw: principal.toString(),
-          cumulativeRaw: ((grossClaimedByPosition.get(String(i)) || 0n) + reward).toString(),
+          cumulativeRaw: reward.toString(),
           claimedRaw: claimed.toString(),
           claimedHistoryAvailable: claimedEventResult.available,
           totalRewardRaw: (principal * DAILY_RATE * (LOCK_SECONDS / 86400n) / (10n ** 18n)).toString(),
