@@ -5885,3 +5885,71 @@ body:has(#pageRefer.active) .refer-header-actions{
   #pageRefer .refer-withdraw-controls{padding:0 8px 7px}
   #pageRefer .refer-invite-hero{margin-top:14px;margin-bottom:15px}
 }
+
+
+/* 2026-12-14: Refer page claimable label, share icon and referral link scrolling */
+#pageRefer .refer-reward-balance .refer-claimable-title{
+  font-size:14px;
+  font-weight:350;
+  color:var(--text);
+}
+#pageRefer .refer-reward-balance .refer-claimable-note{
+  display:block;
+  margin-top:4px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:400;
+  line-height:1.2;
+}
+#pageRefer .refer-withdraw-controls .refer-amount-label{display:none}
+#pageRefer .refer-link-row input{
+  overflow-x:auto;
+  overflow-y:hidden;
+  text-overflow:clip;
+  white-space:nowrap;
+  direction:ltr;
+  touch-action:pan-x;
+  -webkit-overflow-scrolling:touch;
+  user-select:text;
+}
+#pageRefer .refer-share-center{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:14px auto 2px;
+}
+#pageRefer .refer-share-icon-btn{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--text);
+  cursor:pointer;
+}
+#pageRefer .refer-share-icon-btn>svg:first-child{width:21px;height:21px}
+#pageRefer .refer-share-icon-btn .refer-share-gift{
+  position:absolute;width:15px;height:15px;top:-5px;right:-7px;
+  color:var(--rf-accent);overflow:visible;
+}
+#pageRefer .refer-share-gift .gift-box-lid{
+  transform-origin:12px 7px;
+  animation:referGiftOpenClose 2.2s ease-in-out infinite;
+}
+#pageRefer .refer-share-icon-btn:disabled{opacity:.4;cursor:not-allowed}
+@keyframes referGiftOpenClose{
+  0%,18%,100%{transform:rotate(0deg) translateY(0)}
+  38%,62%{transform:rotate(-28deg) translate(-1px,-2px)}
+  78%{transform:rotate(5deg) translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #pageRefer .refer-share-gift .gift-box-lid{animation:none}
+}
+@media(max-width:700px){
+  #pageRefer .refer-reward-balance .refer-claimable-title{font-size:13px}
+  #pageRefer .refer-share-center{margin-top:12px}
+}
