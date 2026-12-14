@@ -1644,7 +1644,7 @@ if (referralInput) {
       claim.disabled = claim.dataset.contractReady !== "true";
       claim.addEventListener("click", () => claimStakingReward(BigInt(holding.number) - 1n));
       actions.append(redeem, claim);
-      details.append(startRow, endRow, actions);
+      details.append(startRow, endRow);
 
       detailsToggle.addEventListener("click", () => {
         const expanded = detailsToggle.getAttribute("aria-expanded") === "true";
@@ -1653,7 +1653,7 @@ if (referralInput) {
         group.classList.toggle("is-expanded", !expanded);
       });
 
-      group.append(header, summary, detailsToggle, details);
+      group.append(header, summary, detailsToggle, details, actions);
       root.appendChild(group);
     }
   }
