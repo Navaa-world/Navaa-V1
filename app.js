@@ -1798,7 +1798,7 @@ if (referralInput) {
         let rpcAvailable = false;
         try {
           const latestBlock = await provider.getBlockNumber();
-          const filter = staking.filters.RewardClaimed();
+          const filter = staking.filters.RewardClaimed(account);
           const ranges = [];
           for (let fromBlock = 0; fromBlock <= latestBlock; fromBlock += HISTORY_REWARD_SCAN_WINDOW) {
             ranges.push([fromBlock, Math.min(latestBlock, fromBlock + HISTORY_REWARD_SCAN_WINDOW - 1)]);
