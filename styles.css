@@ -6235,3 +6235,61 @@ body.refer-share-open{overflow:hidden}
 #referClaimSuccessModal{z-index:10070}
 #referClaimSuccessModal .transfer-success-card{width:min(100%,420px)}
 #referClaimSuccessModal .transfer-success-detail strong{max-width:72%;font-size:11px}
+
+
+/* 2026-12-14: Dashboard connect button placed below quick links */
+#pageDashboard .dashboard-connect-wrap{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  padding:0 2px;
+  margin:12px 0 18px;
+  box-sizing:border-box;
+}
+#pageDashboard .dashboard-connect-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:520px;
+  min-width:0;
+  min-height:46px;
+  margin:0;
+  padding:11px 16px;
+  border:1px solid #7657D6;
+  border-radius:12px;
+  background:linear-gradient(135deg,#7657D6 0%,#5B43B5 100%);
+  color:#fff;
+  font-family:'BinancePlex',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:.12px;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  box-shadow:0 5px 16px rgba(101,70,199,.18),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#pageDashboard .dashboard-connect-btn:hover{
+  filter:brightness(1.06);
+  box-shadow:0 7px 20px rgba(101,70,199,.24),inset 0 1px 0 rgba(255,255,255,.16);
+}
+#pageDashboard .dashboard-connect-btn:active{transform:scale(.99)}
+#pageDashboard .dashboard-connect-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[data-theme="light"] #pageDashboard .dashboard-connect-btn{
+  background:linear-gradient(135deg,#7657D6 0%,#6546C7 100%);
+  border-color:#6546C7;
+  color:#fff;
+}
+@media(max-width:420px){
+  #pageDashboard .dashboard-connect-wrap{padding:0 2px;margin:10px 0 16px}
+  #pageDashboard .dashboard-connect-btn{width:100%;max-width:none;min-height:44px;padding:10px 12px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #pageDashboard .dashboard-connect-btn{transition:none}
+}
