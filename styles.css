@@ -5695,3 +5695,24 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
 @media(prefers-reduced-motion:reduce){
   #pageHistory .history-filter,#pageHistory .history-filter::after{transition:none}
 }
+
+/* NAVAA SEND & RECEIVE — responsive wallet transfer UI */
+.transfer-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:calc(100% - 20px);margin:0 10px 24px}
+.transfer-quick-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#101A32);color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.transfer-quick-btn strong{font-size:14px;font-weight:650}.transfer-quick-btn small{color:var(--muted);font-size:11px}
+.transfer-page{width:min(100% - 28px,560px);margin:0 auto;padding:10px 0 calc(92px + env(safe-area-inset-bottom));color:var(--text);font-family:'BinancePlex',sans-serif}
+.transfer-header{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;margin:5px 0 22px}.transfer-header h1{margin:0;text-align:center;font-size:19px;font-weight:600}
+.transfer-back{width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--text);font-size:24px;cursor:pointer}
+.transfer-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin-bottom:20px;border-radius:11px;background:var(--surface,#101A32)}
+.transfer-tab{min-height:42px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:600 14px 'BinancePlex',sans-serif;cursor:pointer}.transfer-tab.active{background:var(--accent);color:#061b20}
+.transfer-panel{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#101A32)}.transfer-panel[hidden]{display:none}
+.transfer-balance-line{display:flex;justify-content:space-between;gap:12px;margin-bottom:24px;color:var(--muted);font-size:12px}.transfer-balance-line strong{color:var(--text);font-weight:600}
+.transfer-label{display:block;margin:0 0 8px;font-size:13px;font-weight:550}.transfer-input{display:block;width:100%;min-width:0;height:48px;padding:0 13px;border:1px solid var(--line);border-radius:9px;outline:none;background:var(--bg);color:var(--text);font:14px 'BinancePlex',sans-serif}.transfer-input:focus{border-color:var(--accent)}.transfer-input::placeholder{color:var(--muted)}
+.transfer-amount-wrap{position:relative;margin-bottom:16px}.transfer-amount-wrap .transfer-input{padding-right:62px}.transfer-amount-wrap button{position:absolute;top:0;right:7px;height:48px;border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer}#transferRecipient{margin-bottom:19px}
+.transfer-network-note{margin:14px 0;color:var(--muted);font-size:11px;line-height:1.55}.transfer-submit{width:100%;min-height:48px;border:0;border-radius:9px;background:var(--accent);color:#061b20;font:650 14px 'BinancePlex',sans-serif;cursor:pointer}.transfer-submit:disabled{opacity:.45;cursor:not-allowed}
+.transfer-status{min-height:18px;margin:13px 0 0;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.transfer-qr-wrap{display:grid;place-items:center;margin:4px auto 18px}#transferQrCode{display:grid;place-items:center;min-width:190px;min-height:190px;padding:10px;border-radius:12px;background:#fff}#transferQrCode img,#transferQrCode canvas{display:block;max-width:100%;height:auto}
+.transfer-panel h2{margin:0 0 6px;text-align:center;font-size:17px;font-weight:600}.transfer-muted{margin:0 0 18px;text-align:center;color:var(--muted);font-size:12px}
+.transfer-address-box{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.transfer-address-box span{min-width:0;flex:1;overflow-wrap:anywhere;font-size:12px;line-height:1.5}.transfer-address-box button{flex:0 0 auto;padding:8px 11px;border:0;border-radius:7px;background:var(--accent);color:#061b20;font-weight:650;cursor:pointer}.transfer-address-box button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:380px){.transfer-quick-actions{gap:8px;width:calc(100% - 16px);margin-right:8px;margin-left:8px}.transfer-quick-btn{padding:11px}.transfer-panel{padding:14px}}
+[data-theme="light"] .transfer-panel,[data-theme="light"] .transfer-tabs{background:#fff}
