@@ -2957,6 +2957,19 @@ function bindWalletEvents() {
     }catch(error){status("Could not load the available referral balance.",true);}
   }
 
+  function showReferClaimSuccess(amount,wallet,hash){
+    const modal=$("referClaimSuccessModal");
+    if(!modal)return;
+    $("referClaimSuccessAmount").textContent=format(amount)+" NAVAA";
+    $("referClaimSuccessWallet").textContent=wallet;
+    $("referClaimSuccessTxLink").href="https://polygonscan.com/tx/"+hash;
+    modal.hidden=false;
+  }
+  function closeReferClaimSuccess(){
+    const modal=$("referClaimSuccessModal");
+    if(modal)modal.hidden=true;
+  }
+
   async function withdraw(){
     if(busy||!account||!readContract||!writeContract)return;
     const input=$("referWithdrawAmount"),value=(input?.value||"").trim();
@@ -2975,6 +2988,7 @@ function bindWalletEvents() {
       status("Withdrawal submitted. Waiting for Polygon confirmation…");
       await tx.wait();
       if(input)input.value="";
+      showReferClaimSuccess(amount,account,tx.hash);
       status("Withdrawal confirmed. Updating your remaining reward balance…");
       cachedStakes=[];cachedWithdrawals=[];lastScannedBlock=null;
       await refresh();
@@ -3059,6 +3073,8 @@ function bindWalletEvents() {
   }
 
   function bind(){
+    document.querySelectorAll("[data-refer-claim-modal-close]").forEach(button=>button.addEventListener("click",closeReferClaimSuccess));
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeReferClaimSuccess();});
     $("referCopyBtn")?.addEventListener("click",copyLink);
     $("referShareBtn")?.addEventListener("click",shareLink);
     $("referBottomShareBtn")?.addEventListener("click",()=>{$("referShareBtn")?.click();});
