@@ -5716,3 +5716,36 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
 .transfer-address-box{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.transfer-address-box span{min-width:0;flex:1;overflow-wrap:anywhere;font-size:12px;line-height:1.5}.transfer-address-box button{flex:0 0 auto;padding:8px 11px;border:0;border-radius:7px;background:var(--accent);color:#061b20;font-weight:650;cursor:pointer}.transfer-address-box button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:380px){.transfer-quick-actions{gap:8px;width:calc(100% - 16px);margin-right:8px;margin-left:8px}.transfer-quick-btn{padding:11px}.transfer-panel{padding:14px}}
 [data-theme="light"] .transfer-panel,[data-theme="light"] .transfer-tabs{background:#fff}
+
+/* NAVAA transfer input actions, QR camera and confirmed-success modal */
+.transfer-recipient-wrap{position:relative;margin-bottom:19px}
+.transfer-recipient-wrap .transfer-input{padding-right:116px}
+.transfer-input-action{position:absolute;top:5px;height:38px;border:0;border-radius:7px;background:transparent;color:var(--accent);font:650 12px 'BinancePlex',sans-serif;cursor:pointer}
+.transfer-paste-btn{right:43px;padding:0 8px}
+.transfer-scan-btn{right:5px;width:36px;display:grid;place-items:center}
+.transfer-scan-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.transfer-modal[hidden]{display:none}
+.transfer-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px}
+.transfer-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+.transfer-modal-card{position:relative;z-index:1;width:min(100%,420px);max-height:min(88dvh,760px);overflow:auto;padding:26px 22px 22px;border:1px solid var(--line);border-radius:20px;background:var(--surface,#101A32);color:var(--text);text-align:center;box-shadow:0 22px 80px rgba(0,0,0,.38)}
+.transfer-modal-card h2{margin:8px 0 9px;font-size:20px;font-weight:650}
+.transfer-modal-card>p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.5}
+.transfer-modal-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(127,127,127,.12);color:var(--text);font-size:24px;cursor:pointer}
+.transfer-camera-frame{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:13px;background:#05080e}
+.transfer-camera-frame video{width:100%;height:100%;object-fit:cover}
+.transfer-scan-line{position:absolute;left:8%;right:8%;top:50%;height:2px;background:#18d6a0;box-shadow:0 0 12px #18d6a0;pointer-events:none;animation:transferScanPulse 2s ease-in-out infinite}
+@keyframes transferScanPulse{0%,100%{transform:translateY(-65px);opacity:.65}50%{transform:translateY(65px);opacity:1}}
+.transfer-modal-status{margin:13px 0 0!important;color:var(--muted);font-size:12px}
+.transfer-success-card{padding-top:34px}
+.transfer-success-mark{display:grid;place-items:center;width:76px;height:76px;margin:2px auto 17px;border-radius:50%;background:#123d2b;border:1px solid rgba(35,210,125,.35);box-shadow:0 0 0 8px rgba(35,210,125,.08)}
+.transfer-success-mark svg{width:43px;height:43px;fill:none;stroke:#27d982;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.transfer-success-card h2{color:#27d982;margin:0 0 12px}
+.transfer-success-amount{margin:0 0 7px!important;color:var(--text)!important;font-size:25px!important;font-weight:650}
+.transfer-success-caption{margin-bottom:20px!important}
+.transfer-success-detail{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;font-size:12px}
+.transfer-success-detail span{color:var(--muted)}
+.transfer-success-detail strong{max-width:70%;overflow-wrap:anywhere;font-weight:550}
+.transfer-success-link{display:block;margin:17px 0;color:var(--accent);font-size:12px;text-decoration:none}
+.transfer-success-done{width:100%;min-height:46px;margin-top:3px;border:0;border-radius:9px;background:var(--accent);color:#061b20;font:650 14px 'BinancePlex',sans-serif;cursor:pointer}
+@media(max-width:380px){.transfer-modal{padding:13px}.transfer-modal-card{padding:24px 16px 17px}.transfer-success-amount{font-size:22px!important}}
+[data-theme="light"] .transfer-modal-card{background:#fff}
