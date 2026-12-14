@@ -1790,6 +1790,7 @@ if (referralInput) {
         return;
       }
       const claimedByPosition = new Map();
+      const grossClaimedByPosition = new Map();
       const positionCount = Number(total);
       if (!Number.isSafeInteger(positionCount) || positionCount < 0) throw new Error("Invalid staking position count");
       const claimedEventsPromise = (async () => {
@@ -1855,6 +1856,7 @@ if (referralInput) {
                 args: {
                   user,
                   positionId: parsed.args.positionId ?? parsed.args[1],
+                  gross: parsed.args.gross ?? parsed.args[2] ?? 0n,
                   net: parsed.args.net ?? parsed.args[4] ?? 0n
                 },
                 transactionHash: txHash,
@@ -1915,7 +1917,9 @@ if (referralInput) {
       const [claimedEventResult, positionReads] = await Promise.all([claimedEventsPromise, positionReadsPromise]);
       for (const event of claimedEventResult.events) {
         const id = String(event.args.positionId ?? event.args[1]);
+        const gross = event.args.gross ?? event.args[2] ?? 0n;
         const net = event.args.net ?? event.args[4] ?? 0n;
+        grossClaimedByPosition.set(id, (grossClaimedByPosition.get(id) || 0n) + gross);
         claimedByPosition.set(id, (claimedByPosition.get(id) || 0n) + net);
       }
       const now = currentTime();
@@ -1946,7 +1950,7 @@ if (referralInput) {
           number: (i + 1n).toString(),
           principal: formatAmount(principal),
           principalRaw: principal.toString(),
-          cumulativeRaw: (claimed + reward).toString(),
+          cumulativeRaw: ((grossClaimedByPosition.get(String(i)) || 0n) + reward).toString(),
           claimedRaw: claimed.toString(),
           claimedHistoryAvailable: claimedEventResult.available,
           totalRewardRaw: (principal * DAILY_RATE * (LOCK_SECONDS / 86400n) / (10n ** 18n)).toString(),
