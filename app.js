@@ -3005,20 +3005,28 @@ function bindWalletEvents() {
   function shareLink(){
     const url=linkValue();
     if(!url){setText("referLinkStatus",account?"Complete your first NAVAA stake to unlock your referral link.":"Connect your wallet first.");return;}
+    const sheet=$("referShareSheet");
+    const preview=$("referShareSheetPreview");
+    if(preview)preview.textContent=url;
+    if(sheet){sheet.classList.add("is-open");sheet.setAttribute("aria-hidden","false");document.body.classList.add("refer-share-open");}
+  }
+  function closeShareSheet(){
+    const sheet=$("referShareSheet");
+    if(sheet){sheet.classList.remove("is-open");sheet.setAttribute("aria-hidden","true");}
+    document.body.classList.remove("refer-share-open");
+  }
+  async function shareNative(){
+    const url=linkValue();
+    if(!url)return;
     const message="Join me on NAVAA and use my referral link: "+url;
     if(typeof navigator.share==="function"){
-      navigator.share({title:"Join NAVAA",text:message,url}).then(
-        ()=>setText("referLinkStatus","Referral link shared successfully."),
-        error=>{
-          if(error?.name==="AbortError"){setText("referLinkStatus","Share cancelled.");return;}
-          openShare("https://wa.me/?text="+encodeURIComponent(message));
-          setText("referLinkStatus","Opening WhatsApp to share your referral link.");
-        }
-      );
-      return;
+      try{await navigator.share({title:"Join NAVAA",text:message,url});setText("referLinkStatus","Referral link shared successfully.");}
+      catch(error){if(error?.name!=="AbortError")setText("referLinkStatus","Could not open the device share options.",true);}
+    }else{
+      await copyLink();
+      setText("referLinkStatus","Referral link copied. Choose an app to share it.");
     }
-    openShare("https://wa.me/?text="+encodeURIComponent(message));
-    setText("referLinkStatus","Opening WhatsApp. Select a contact or group.");
+    closeShareSheet();
   }
 
   function shareToPlatform(platform){
@@ -3053,6 +3061,30 @@ function bindWalletEvents() {
   function bind(){
     $("referCopyBtn")?.addEventListener("click",copyLink);
     $("referShareBtn")?.addEventListener("click",shareLink);
+    document.querySelectorAll("[data-refer-sheet-close]").forEach(button=>button.addEventListener("click",closeShareSheet));
+    document.querySelectorAll("[data-refer-sheet-action]").forEach(button=>{
+      button.addEventListener("click",async()=>{
+        const action=button.dataset.referSheetAction;
+        if(action==="more"){await shareNative();return;}
+        if(action==="copy"){await copyLink();closeShareSheet();return;}
+        shareToPlatform(action);closeShareSheet();
+      });
+    });
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")closeShareSheet();});
+    const referralInput=$("referLinkInput");
+    if(referralInput){
+      let touchX=0,touchScroll=0,dragging=false;
+      referralInput.addEventListener("touchstart",event=>{
+        if(event.touches.length!==1)return;
+        touchX=event.touches[0].clientX;touchScroll=referralInput.scrollLeft;dragging=true;
+      },{passive:true});
+      referralInput.addEventListener("touchmove",event=>{
+        if(!dragging||event.touches.length!==1)return;
+        const delta=touchX-event.touches[0].clientX;
+        if(Math.abs(delta)>2){event.preventDefault();referralInput.scrollLeft=touchScroll+delta;}
+      },{passive:false});
+      ["touchend","touchcancel"].forEach(name=>referralInput.addEventListener(name,()=>{dragging=false;},{passive:true}));
+    }
     document.querySelectorAll("[data-refer-social]").forEach(button=>{
       button.addEventListener("click",()=>shareToPlatform(button.dataset.referSocial));
     });
