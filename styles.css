@@ -5741,3 +5741,39 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
 
 /* The recipient input now lives inside an action-button wrapper. */
 .transfer-recipient-wrap #transferRecipient{margin-bottom:0}
+
+
+/* NAVAA Dashboard wallet placement, compact Send/Receive and Support hub */
+.support-icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;flex:0 0 40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);cursor:pointer;transition:background .2s ease,color .2s ease}
+.support-icon-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.support-icon-btn:hover{background:var(--surface2);color:var(--accent)}
+.dashboard-connect-wrap{display:flex;justify-content:center;width:100%;padding:0 14px;margin:2px 0 12px}
+.dashboard-connect-btn{width:auto;min-width:190px;max-width:100%;min-height:42px;padding:9px 18px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;text-align:center;line-height:1.35;font-size:13px;font-weight:600}
+.transfer-quick-actions{display:flex;justify-content:flex-start;align-items:center;gap:8px;width:calc(100% - 28px);margin:0 14px 22px}
+.transfer-quick-btn{display:inline-flex;align-items:center;justify-content:center;min-width:78px;min-height:32px;padding:6px 13px;border:0;border-radius:0;background:rgba(24,214,197,.11);color:var(--text);font:500 12px/1.2 'BinancePlex',sans-serif;box-shadow:none}
+.transfer-quick-btn strong{font-size:12px;font-weight:500}
+.transfer-quick-btn:active{background:rgba(24,214,197,.2)}
+[data-theme="light"] .transfer-quick-btn{background:rgba(0,145,130,.09);color:#17212f}
+[data-theme="light"] .support-icon-btn:hover{background:#edf4f7}
+.help-page{width:min(100% - 28px,680px);margin:0 auto;padding:12px 0 calc(100px + env(safe-area-inset-bottom));color:var(--text);font-family:'BinancePlex',sans-serif}
+.help-header{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;margin:4px 0 24px}
+.help-header h1{margin:0;text-align:center;font-size:19px;font-weight:600}
+.help-back{width:38px;height:38px;border:0;background:transparent;color:var(--text);font-size:30px;line-height:1}
+.help-hero{padding:24px 18px 22px;border-radius:15px;background:var(--surface);text-align:center}
+.help-headset-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:rgba(24,214,197,.12);color:var(--accent)}
+.help-headset-icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.help-hero h2{margin:0 0 7px;font-size:20px;font-weight:600}
+.help-hero p,.help-contact-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.help-section-title{margin:25px 0 10px;font-size:15px;font-weight:600}
+.help-topic-list{overflow:hidden;border-radius:13px;background:var(--surface)}
+.help-topic{display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
+.help-topic:last-child{border-bottom:0}
+.help-topic-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:rgba(24,214,197,.1);color:var(--accent);font-size:22px}
+.help-topic>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.help-topic strong{font-size:13px;font-weight:550}
+.help-topic small{color:var(--muted);font-size:11px}
+.help-topic>b{color:var(--muted);font-size:22px;font-weight:400}
+.help-answer,.help-contact-card{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.help-answer h3,.help-contact-card strong{display:block;margin:0 0 8px;font-size:14px;font-weight:600}
+.help-answer p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+@media(max-width:420px){.dashboard-connect-wrap{padding:0 12px}.dashboard-connect-btn{width:min(100%,310px);font-size:12px;padding:9px 12px}.transfer-quick-actions{width:calc(100% - 24px);margin-left:12px;margin-right:12px}.transfer-quick-btn{min-width:74px;min-height:30px;padding:6px 11px}.help-page{width:calc(100% - 24px)}}
