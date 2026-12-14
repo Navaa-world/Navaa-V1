@@ -6006,3 +6006,66 @@ body.refer-share-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .refer-share-sheet-backdrop,.refer-share-sheet-panel{transition:none}
 }
+
+
+/* 2026-12-14: Refer page inline copy, centered invite and fixed share shortcut */
+#pageRefer .refer-reward-balance .refer-claimable-title{
+  font-size:17px;font-weight:400;line-height:1.3;
+}
+#pageRefer .refer-reward-balance .refer-claimable-note{
+  margin-top:12px;margin-bottom:1px;font-size:11px;line-height:1.25;
+}
+#pageRefer .refer-link-row{align-items:center;gap:8px}
+#pageRefer .refer-link-row input{flex:1 1 auto;width:0;min-width:0}
+#pageRefer .refer-link-row .refer-inline-copy-btn{
+  flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;
+  min-height:44px;padding:0;border:1px solid var(--rf-line);border-radius:10px;
+  background:var(--rf-bg);color:var(--rf-text);cursor:pointer;
+}
+#pageRefer .refer-inline-copy-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pageRefer .refer-link-status{
+  min-height:16px;margin:6px 2px 0;color:var(--rf-muted);
+  font-size:11px;line-height:1.35;text-align:left;
+}
+#pageRefer .refer-link-status:empty{display:none}
+#pageRefer .refer-invite-action-row{display:flex;justify-content:center;margin:12px 0 4px}
+#pageRefer .refer-invite-btn{
+  min-width:150px;min-height:43px;padding:0 26px;border:0;border-radius:10px;
+  background:#F0B90B;color:#101820;font:inherit;font-size:13px;font-weight:650;
+  letter-spacing:.1px;box-shadow:0 5px 16px rgba(240,185,11,.16);cursor:pointer;
+}
+#pageRefer .refer-page{padding-bottom:88px}
+#pageRefer .refer-page-share-footer{
+  position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));
+  z-index:10040;transform:translateX(-50%);display:flex;
+  justify-content:center;align-items:center;width:54px;height:54px;
+  margin:0;padding:0;border:0;border-radius:50%;
+  background:transparent;pointer-events:none;
+}
+#pageRefer .refer-page-share-footer .refer-share-icon-btn{
+  position:relative;display:grid;place-items:center;width:48px;height:48px;
+  padding:0;border:0;border-radius:50%;background:transparent;
+  color:var(--rf-text);pointer-events:auto;cursor:pointer;
+}
+#pageRefer .refer-page-share-footer .refer-share-icon-btn>svg:first-child{
+  width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+#pageRefer .refer-page-share-footer .refer-share-gift{
+  position:absolute;top:-2px;right:-3px;width:19px;height:19px;
+  overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));
+}
+#pageRefer .refer-page-share-footer .refer-gift-ribbon{
+  transform-origin:12px 6px;animation:referBottomGiftOpenClose 2.2s ease-in-out infinite;
+}
+@keyframes referBottomGiftOpenClose{
+  0%,18%,100%{transform:rotate(0)}
+  42%,62%{transform:rotate(-32deg) translate(-1px,-1px)}
+  78%{transform:rotate(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #pageRefer .refer-page-share-footer .refer-gift-ribbon{animation:none}
+}
+@media(max-width:480px){
+  #pageRefer .refer-invite-btn{min-width:142px}
+}
