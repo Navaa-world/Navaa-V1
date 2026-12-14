@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
   
 <!-- 01. STYLES: consolidated responsive stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=73">
+  <link rel="stylesheet" href="./styles.css?v=74">
   </head>
   <body>
     <main>
@@ -397,13 +397,14 @@
             <div class="refer-withdraw-layout">
               <div class="refer-reward-balance">
                 <div>
-                  <span>Est. Claimable Rewards</span>
+                  <span class="refer-claimable-title">Est. Claimable Rewards</span>
                   <strong id="referClaimable">— <small>NAVAA</small></strong>
+                  <span class="refer-claimable-note">Claimable</span>
                 </div>
                 
               </div>
               <div class="refer-withdraw-controls">
-                <label class="refer-field-label refer-amount-label" for="referWithdrawAmount">Amount (NAVAA)</label>
+                
                 <div class="refer-claim-row">
                   <div class="refer-amount-row">
                     <input id="referWithdrawAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter amount" autocomplete="off" disabled>
@@ -461,7 +462,7 @@
             </div>
             <div class="refer-action-row">
               <button id="referCopyBtn" type="button" disabled>Copy link</button>
-              <button id="referShareBtn" type="button" disabled>Share link</button>
+              
             </div>
             <div class="refer-social-section" aria-label="Share your referral link on social media">
               <button class="refer-social-btn refer-social-telegram" type="button" data-refer-social="telegram" aria-label="Share on Telegram" title="Telegram">
@@ -478,6 +479,15 @@
               </button>
               <button class="refer-social-btn refer-social-facebook" type="button" data-refer-social="facebook" aria-label="Share on Facebook" title="Facebook">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 22v-8.9h3l.45-3.48H13.7V7.4c0-1.01.28-1.7 1.73-1.7h1.84V2.58A24 24 0 0 0 14.6 2c-2.65 0-4.47 1.62-4.47 4.6v3.02H7.12v3.48h3.01V22h3.57Z"/></svg>
+              </button>
+            </div>
+            <div class="refer-share-center">
+              <button id="referShareBtn" class="refer-share-icon-btn" type="button" disabled aria-label="Share referral link" title="Share referral link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="refer-share-gift" viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="gift-box-base" d="M3.5 10h17v10.5h-17zM2.5 7h19v3h-19zM11 7v13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path class="gift-box-lid" d="M12 7C8 7 5 6.5 5 4.5 5 2.2 9 2.4 12 7Zm0 0c4 0 7-.5 7-2.5 0-2.3-4-2.1-7 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
               </button>
             </div>
           </section>
