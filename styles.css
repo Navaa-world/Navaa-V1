@@ -5752,7 +5752,7 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
 .transfer-quick-actions{display:flex;justify-content:flex-start;align-items:center;gap:8px;width:100%;margin:8px 0 0}
 .transfer-quick-btn{display:inline-flex;align-items:center;justify-content:center;min-width:78px;min-height:32px;padding:6px 13px;border:0;border-radius:0;background:rgba(24,214,197,.11);color:var(--text);font:500 12px/1.2 'BinancePlex',sans-serif;box-shadow:none}
 .transfer-quick-btn strong{font-size:12px;font-weight:500}
-.transfer-quick-btn:active{background:rgba(24,214,197,.2)}
+.transfer-quick-btn[data-transfer-tab="send"]{background:#18D6C5;color:#07131D}\n.transfer-quick-btn[data-transfer-tab="send"]:active{background:#12BFAF}\n.transfer-quick-btn[data-transfer-tab="receive"]{background:rgba(24,214,197,.09);color:var(--text)}\n.transfer-quick-btn:active{filter:brightness(.96)}
 [data-theme="light"] .transfer-quick-btn{background:rgba(0,145,130,.09);color:#17212f}
 [data-theme="light"] .support-icon-btn:hover{background:#edf4f7}
 .help-page{width:min(100% - 28px,680px);margin:0 auto;padding:12px 0 calc(100px + env(safe-area-inset-bottom));color:var(--text);font-family:'BinancePlex',sans-serif}
