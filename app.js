@@ -3061,6 +3061,7 @@ function bindWalletEvents() {
   function bind(){
     $("referCopyBtn")?.addEventListener("click",copyLink);
     $("referShareBtn")?.addEventListener("click",shareLink);
+    $("referBottomShareBtn")?.addEventListener("click",()=>{$("referShareBtn")?.click();});
     document.querySelectorAll("[data-refer-sheet-close]").forEach(button=>button.addEventListener("click",closeShareSheet));
     document.querySelectorAll("[data-refer-sheet-action]").forEach(button=>{
       button.addEventListener("click",async()=>{
