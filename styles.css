@@ -5749,3 +5749,6 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
 .transfer-success-done{width:100%;min-height:46px;margin-top:3px;border:0;border-radius:9px;background:var(--accent);color:#061b20;font:650 14px 'BinancePlex',sans-serif;cursor:pointer}
 @media(max-width:380px){.transfer-modal{padding:13px}.transfer-modal-card{padding:24px 16px 17px}.transfer-success-amount{font-size:22px!important}}
 [data-theme="light"] .transfer-modal-card{background:#fff}
+
+/* The recipient input now lives inside an action-button wrapper. */
+.transfer-recipient-wrap #transferRecipient{margin-bottom:0}
