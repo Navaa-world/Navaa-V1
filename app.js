@@ -1623,7 +1623,7 @@ if (referralInput) {
           console.warn("NAVAA live reserve reward update failed:", error);
         }
       });
-      root.querySelectorAll(".positions-asset-locked-days").forEach(value => {
+      root.querySelectorAll(".positions-asset-locked-days[data-started]").forEach(value => {
         const started = Number(value.dataset.started || now);
         const elapsedDays = Math.min(1825, Math.max(0, Math.floor((now - started) / 86400)));
         value.textContent = elapsedDays + "/1825 Days";
@@ -1793,12 +1793,12 @@ if (referralInput) {
       const positionCount = Number(total);
       if (!Number.isSafeInteger(positionCount) || positionCount < 0) throw new Error("Invalid staking position count");
       const claimedEventsPromise = (async () => {
+        const events = [];
+        const seen = new Set();
+        let rpcAvailable = false;
         try {
           const latestBlock = await provider.getBlockNumber();
-          const filter = staking.filters.RewardClaimed(account);
-          const events = [];
-          // Smaller ranges avoid Polygon RPC log-range limits that caused the
-          // previous 500,000-block query to fail and hide all claimed rewards.
+          const filter = staking.filters.RewardClaimed();
           const ranges = [];
           for (let fromBlock = 0; fromBlock <= latestBlock; fromBlock += HISTORY_REWARD_SCAN_WINDOW) {
             ranges.push([fromBlock, Math.min(latestBlock, fromBlock + HISTORY_REWARD_SCAN_WINDOW - 1)]);
@@ -1807,38 +1807,55 @@ if (referralInput) {
             const batch = await Promise.all(ranges.slice(i, i + 4).map(([fromBlock, toBlock]) =>
               staking.queryFilter(filter, fromBlock, toBlock)
             ));
-            for (const chunk of batch) events.push(...chunk);
-          }
-          return { events, available: true };
-        } catch (eventError) {
-          console.warn("NAVAA reward-claim RPC history failed; trying indexed Polygon logs.", eventError);
-          try {
-            // Use the same Blockscout indexed-log source as the lifetime History
-            // page when the connected wallet RPC cannot serve the full event range.
-            const rawLogs = await loadLifetimeContractLogs();
-            const wallet = String(account).toLowerCase();
-            const fallbackEvents = [];
-            for (const raw of rawLogs) {
-              try {
-                const parsed = staking.interface.parseLog({ topics: raw.topics, data: raw.data });
-                if (!parsed || parsed.name !== "RewardClaimed") continue;
-                const user = String(parsed.args.user ?? parsed.args[0] ?? "").toLowerCase();
-                if (user !== wallet) continue;
-                fallbackEvents.push({
-                  args: {
-                    positionId: parsed.args.positionId ?? parsed.args[1],
-                    net: parsed.args.net ?? parsed.args[4] ?? 0n
-                  }
-                });
-              } catch (parseError) {
-                console.warn("Skipping an unreadable staking reward log:", parseError);
+            for (const chunk of batch) {
+              for (const event of chunk) {
+                const user = String(event.args.user ?? event.args[0] ?? "").toLowerCase();
+                if (user !== String(account).toLowerCase()) continue;
+                const key = String(event.transactionHash || "") + ":" + String(event.index ?? event.logIndex ?? "");
+                if (key !== ":" && seen.has(key)) continue;
+                if (key !== ":") seen.add(key);
+                events.push(event);
               }
             }
-            return { events: fallbackEvents, available: true };
-          } catch (fallbackError) {
-            console.warn("NAVAA indexed reward history also unavailable:", fallbackError);
-            return { events: [], available: false };
           }
+          rpcAvailable = true;
+        } catch (eventError) {
+          console.warn("NAVAA reward-claim RPC history failed; checking indexed Polygon logs.", eventError);
+        }
+
+        // Always merge indexed lifetime logs: some RPCs return an incomplete
+        // empty result for old logs without throwing an error.
+        try {
+          const rawLogs = await loadLifetimeContractLogs();
+          const wallet = String(account).toLowerCase();
+          for (const raw of rawLogs) {
+            try {
+              const parsed = staking.interface.parseLog({ topics: raw.topics, data: raw.data });
+              if (!parsed || parsed.name !== "RewardClaimed") continue;
+              const user = String(parsed.args.user ?? parsed.args[0] ?? "").toLowerCase();
+              if (user !== wallet) continue;
+              const txHash = String(raw.transaction_hash || raw.transactionHash || "");
+              const logIndex = String(raw.index ?? raw.log_index ?? "");
+              const key = txHash + ":" + logIndex;
+              if (key !== ":" && seen.has(key)) continue;
+              if (key !== ":") seen.add(key);
+              events.push({
+                args: {
+                  user,
+                  positionId: parsed.args.positionId ?? parsed.args[1],
+                  net: parsed.args.net ?? parsed.args[4] ?? 0n
+                },
+                transactionHash: txHash,
+                index: logIndex
+              });
+            } catch (parseError) {
+              console.warn("Skipping an unreadable staking reward log:", parseError);
+            }
+          }
+          return { events, available: true };
+        } catch (fallbackError) {
+          console.warn("NAVAA indexed reward history unavailable:", fallbackError);
+          return { events, available: rpcAvailable };
         }
       })();
       const positionReadsPromise = Promise.all(Array.from({ length: positionCount }, (_, index) => {
