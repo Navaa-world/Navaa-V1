@@ -1859,7 +1859,7 @@ if (referralInput) {
           cumulativeRaw: (claimed + reward).toString(),
           claimedRaw: claimed.toString(),
           claimedHistoryAvailable: claimedEventResult.available,
-          totalRewardRaw: (principal * DAILY_RATE * LOCK_DAYS / (10n ** 18n)).toString(),
+          totalRewardRaw: (principal * DAILY_RATE * (LOCK_SECONDS / 86400n) / (10n ** 18n)).toString(),
           rewardRaw: reward.toString(),
           nextClaimAt: nextClaim === null || nextClaim === undefined ? null : nextClaim.toString(),
           startedAt: started.toString(),
