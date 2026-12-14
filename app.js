@@ -1600,6 +1600,29 @@ if (referralInput) {
           console.warn("NAVAA live cumulative interest update failed:", error);
         }
       });
+      root.querySelectorAll(".positions-staking-reserve-reward").forEach(value => {
+        try {
+          const totalReward = BigInt(value.dataset.totalRewardRaw || "0");
+          const cumulative = value.closest(".positions-asset-group")
+            ?.querySelector(".positions-asset-cumulative");
+          if (!cumulative || value.dataset.historyAvailable !== "true") {
+            value.textContent = "—";
+            return;
+          }
+          const cumulativeRaw = BigInt(cumulative.dataset.baseRewardRaw || "0");
+          const principal = BigInt(cumulative.dataset.principalRaw || "0");
+          const baseTime = Number(cumulative.dataset.baseTime || now);
+          const unlockTime = Number(cumulative.dataset.unlockTime || now);
+          const withdrawn = cumulative.dataset.withdrawn === "true";
+          const accrualEnd = withdrawn ? baseTime : Math.min(now, unlockTime);
+          const elapsed = BigInt(Math.max(0, accrualEnd - baseTime));
+          const growth = principal * DAILY_RATE * elapsed / (10n ** 18n * 86400n);
+          const accruedTotal = cumulativeRaw + growth;
+          value.textContent = formatAmount(totalReward > accruedTotal ? totalReward - accruedTotal : 0n, 10);
+        } catch (error) {
+          console.warn("NAVAA live reserve reward update failed:", error);
+        }
+      });
       root.querySelectorAll(".positions-asset-locked-days").forEach(value => {
         const started = Number(value.dataset.started || now);
         const elapsedDays = Math.min(1825, Math.max(0, Math.floor((now - started) / 86400)));
@@ -1670,7 +1693,12 @@ if (referralInput) {
       cumulative.dataset.baseTime = holding.liveBaseTime;
       cumulative.dataset.unlockTime = holding.unlocksAt;
       cumulative.dataset.withdrawn = String(holding.withdrawn);
-      interestRow.append(createElement("span", "positions-asset-metric-label", "Cumulative Interest"), cumulative);
+      const interestLabel = createElement("span", "positions-asset-metric-label-group");
+      interestLabel.append(
+        createElement("span", "positions-asset-metric-label", "Cumulative Interest"),
+        createElement("small", "positions-asset-locked-days", "0.07% Daily")
+      );
+      interestRow.append(interestLabel, cumulative);
       summary.append(lockedRow, aprRow, interestRow);
 
       const detailsToggle = createElement("button", "positions-staking-details-toggle");
@@ -1693,6 +1721,21 @@ if (referralInput) {
       const endRow = createElement("div", "positions-staking-date-row");
       endRow.append(createElement("span", "positions-staking-date-label", "Interest End Date"),
         createElement("strong", "positions-staking-date-value", formatDate(holding.unlocksAt)));
+      const reserveRow = createElement("div", "positions-staking-date-row");
+      const reserveValue = createElement("strong", "positions-staking-date-value positions-staking-reserve-reward",
+        holding.claimedHistoryAvailable
+          ? formatAmount(BigInt(holding.totalRewardRaw) > BigInt(holding.cumulativeRaw)
+              ? BigInt(holding.totalRewardRaw) - BigInt(holding.cumulativeRaw) : 0n, 10)
+          : "—");
+      reserveValue.dataset.totalRewardRaw = holding.totalRewardRaw;
+      reserveValue.dataset.historyAvailable = String(holding.claimedHistoryAvailable);
+      reserveRow.append(createElement("span", "positions-staking-date-label", "Reserve Reward"), reserveValue);
+      const claimedRow = createElement("div", "positions-staking-date-row");
+      claimedRow.append(
+        createElement("span", "positions-staking-date-label", "Claimed"),
+        createElement("strong", "positions-staking-date-value",
+          holding.claimedHistoryAvailable ? formatAmount(BigInt(holding.claimedRaw), 10) : "—")
+      );
       const actions = createElement("div", "positions-staking-actions");
       const redeem = createElement("button", "positions-staking-action positions-staking-redeem", "Redeem");
       redeem.type = "button";
@@ -1705,7 +1748,7 @@ if (referralInput) {
       claim.dataset.nextClaimAt = holding.nextClaimAt === null ? "" : holding.nextClaimAt;
       claim.addEventListener("click", () => claimStakingReward(BigInt(holding.number) - 1n));
       actions.append(redeem, claim);
-      details.append(startRow, endRow);
+      details.append(startRow, endRow, reserveRow, claimedRow);
 
       detailsToggle.addEventListener("click", () => {
         const expanded = detailsToggle.getAttribute("aria-expanded") === "true";
@@ -1814,6 +1857,9 @@ if (referralInput) {
           principal: formatAmount(principal),
           principalRaw: principal.toString(),
           cumulativeRaw: (claimed + reward).toString(),
+          claimedRaw: claimed.toString(),
+          claimedHistoryAvailable: claimedEventResult.available,
+          totalRewardRaw: (principal * DAILY_RATE * LOCK_DAYS / (10n ** 18n)).toString(),
           rewardRaw: reward.toString(),
           nextClaimAt: nextClaim === null || nextClaim === undefined ? null : nextClaim.toString(),
           startedAt: started.toString(),
