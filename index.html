@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
   
 <!-- 01. STYLES: consolidated responsive stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=67">
+  <link rel="stylesheet" href="./styles.css?v=68">
   </head>
   <body>
     <main>
@@ -42,8 +42,8 @@
           title="Switch theme">
           ☀
         </button>
-        <button class="btn" id="connectBtn">
-          Connect wallet
+        <button class="support-icon-btn" type="button" data-dashboard-page="help" aria-label="Help and Support" title="Help and Support">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M19 19c-.7 1.3-2 2-4 2h-2"/></svg>
         </button>
       </div>  
     </header>
@@ -114,6 +114,13 @@
           Add Funds
         </button>
       </section>
+      <div class="dashboard-connect-wrap">
+        <button class="btn dashboard-connect-btn" id="connectBtn" type="button">Connect wallet</button>
+      </div>
+      <section class="transfer-quick-actions" aria-label="Send or receive NAVAA">
+        <button class="transfer-quick-btn" type="button" data-dashboard-page="transfer" data-transfer-tab="send"><strong>Send</strong></button>
+        <button class="transfer-quick-btn" type="button" data-dashboard-page="transfer" data-transfer-tab="receive"><strong>Receive</strong></button>
+      </section>
 
       <!-- DASHBOARD QUICK ACTIONS -->
       <section class="dashboard-actions" aria-label="NAVAA quick links">
@@ -149,11 +156,6 @@
     
       
   
-      <!-- NAVAA SEND / RECEIVE QUICK ACTIONS -->
-      <section class="transfer-quick-actions" aria-label="Send or receive NAVAA">
-        <button class="transfer-quick-btn" type="button" data-dashboard-page="transfer" data-transfer-tab="send"><strong>↗ Send</strong><small>Transfer NAVAA</small></button>
-        <button class="transfer-quick-btn" type="button" data-dashboard-page="transfer" data-transfer-tab="receive"><strong>↙ Receive</strong><small>Get NAVAA</small></button>
-      </section>
       <!-- NAVAA DASHBOARD: STAKING OVERVIEW -->
       <section class="dashboard-section dashboard-staking-section" aria-labelledby="dashboardStakingTitle">
         <div class="dashboard-section-heading"><h2 id="dashboardStakingTitle">My Staking Overview</h2><button class="dashboard-view-link dashboard-staking-arrow" type="button" data-dashboard-page="positions" aria-label="Open all staking positions"><span aria-hidden="true">›</span></button></div>
@@ -651,6 +653,22 @@
       </section>
       <!-- NAVAA ACCOUNT: TRANSACTION HISTORY -->
       <section class="app-page" id="pageHistory"><div class="history-page"><header class="earn-section-header history-section-header" aria-label="Transaction history navigation"><button class="earn-back-button" type="button" onclick="history.back()" aria-label="Go back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h1>Transaction History</h1><span class="earn-header-spacer" aria-hidden="true"></span></header><div class="history-filter-wrap" role="tablist" aria-label="Transaction categories"><button class="history-filter is-active" type="button" role="tab" aria-selected="true" data-history-filter="all">All</button><button class="history-filter" type="button" role="tab" aria-selected="false" data-history-filter="staking">Staking</button><button class="history-filter" type="button" role="tab" aria-selected="false" data-history-filter="reward">Reward</button><button class="history-filter" type="button" role="tab" aria-selected="false" data-history-filter="withdrawal">Withdrawal</button><button class="history-filter" type="button" role="tab" aria-selected="false" data-history-filter="referral">Referral</button></div><div id="earnHistoryList" class="history-transaction-list"><div class="account-empty-state"><strong>Connect your wallet</strong><p>Your confirmed NAVAA transactions will appear here.</p></div></div></div></section>
+      <!-- NAVAA HELP & SUPPORT PAGE -->
+      <section class="app-page" id="pageHelp">
+        <div class="help-page">
+          <header class="help-header"><button class="help-back" type="button" onclick="history.back()" aria-label="Go back">‹</button><h1>Help & Support</h1><span></span></header>
+          <div class="help-hero"><span class="help-headset-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M19 19c-.7 1.3-2 2-4 2h-2"/></svg></span><h2>How can we help?</h2><p>Find answers about your NAVAA wallet, transfers and rewards.</p></div>
+          <h2 class="help-section-title">Popular topics</h2>
+          <div class="help-topic-list">
+            <button type="button" class="help-topic" data-help-topic="wallet"><span class="help-topic-icon">◈</span><span><strong>Wallet & connection</strong><small>Connect wallet and Polygon network</small></span><b>›</b></button>
+            <button type="button" class="help-topic" data-help-topic="transfer"><span class="help-topic-icon">⇄</span><span><strong>Send & receive NAVAA</strong><small>Transfers, addresses and transaction status</small></span><b>›</b></button>
+            <button type="button" class="help-topic" data-help-topic="earn"><span class="help-topic-icon">◇</span><span><strong>Earn & staking</strong><small>Staking, rewards and claims</small></span><b>›</b></button>
+            <button type="button" class="help-topic" data-help-topic="referral"><span class="help-topic-icon">♧</span><span><strong>Referral rewards</strong><small>Referrals and reward tracking</small></span><b>›</b></button>
+          </div>
+          <div class="help-answer" id="helpAnswer" hidden></div>
+          <div class="help-contact-card"><strong>Need more help?</strong><p>Choose a topic above to view guidance for using NAVAA.</p></div>
+        </div>
+      </section>
       <!-- GLOBAL BOTTOM NAVIGATION -->
       <nav class="bottom-nav" aria-label="Main navigation">
         <button class="bottom-nav-item active" type="button" data-page-target="dashboard" aria-label="Dashboard">
@@ -683,7 +701,7 @@
     ===============================================--->
     <!-- Application logic moved to app.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="app.js?v=53"></script>
+  <script src="app.js?v=54"></script>
   <script src="exchange.js?v=3"></script>
 </body>
 </html>
