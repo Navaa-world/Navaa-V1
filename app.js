@@ -2960,7 +2960,7 @@ function bindWalletEvents() {
   function showReferClaimSuccess(amount,wallet,hash){
     const modal=$("referClaimSuccessModal");
     if(!modal)return;
-    $("referClaimSuccessAmount").textContent=format(amount)+" NAVAA";
+    $("referClaimSuccessAmount").textContent=Number(ethers.formatUnits(amount,18)).toLocaleString("en-US",{maximumFractionDigits:6})+" NAVAA";
     $("referClaimSuccessWallet").textContent=wallet;
     $("referClaimSuccessTxLink").href="https://polygonscan.com/tx/"+hash;
     modal.hidden=false;
