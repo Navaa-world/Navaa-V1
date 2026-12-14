@@ -222,7 +222,7 @@
           <section class="transfer-panel" id="transferSendPanel">
             <div class="transfer-balance-line">Available balance <strong><span id="transferAvailableBalance">—</span> NAVAA</strong></div>
             <label class="transfer-label" for="transferRecipient">Recipient address</label>
-            <div class="transfer-recipient-wrap"><input class="transfer-input" id="transferRecipient" placeholder="Polygon wallet address" autocomplete="off" spellcheck="false"><button class="transfer-input-action transfer-paste-btn" id="transferPasteBtn" type="button" aria-label="Paste wallet address">Paste</button><button class="transfer-input-action transfer-scan-btn" id="transferScanBtn" type="button" aria-label="Scan wallet QR code" title="Scan QR code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 7h4v4H7zM13 7h4M13 11h4M7 13h4v4H7zM15 14v3h3"/></svg></button></div>
+            <input class="transfer-input" id="transferRecipient" placeholder="Polygon wallet address" autocomplete="off" spellcheck="false">
             <label class="transfer-label" for="transferAmount">Amount (NAVAA)</label><div class="transfer-amount-wrap"><input class="transfer-input" id="transferAmount" type="number" min="0" step="any" placeholder="0.00"><button id="transferMaxBtn" type="button">MAX</button></div>
             <p class="transfer-network-note">Polygon Mainnet · Network gas is paid separately in POL.</p><button class="transfer-submit" id="transferSendBtn" disabled>Send NAVAA</button><p class="transfer-status" id="transferSendStatus">Connect wallet to send NAVAA.</p>
           </section>
@@ -232,15 +232,6 @@
           </section>
         </div>
       </section>
-      <div class="transfer-modal" id="transferScannerModal" hidden role="dialog" aria-modal="true" aria-labelledby="transferScannerTitle">
-        <div class="transfer-modal-backdrop" data-transfer-modal-close="scanner"></div>
-        <div class="transfer-modal-card">
-          <button class="transfer-modal-close" type="button" data-transfer-modal-close="scanner" aria-label="Close scanner">×</button>
-          <h2 id="transferScannerTitle">Scan wallet QR</h2><p>Position the recipient's Polygon wallet QR code inside the frame.</p>
-          <div class="transfer-camera-frame"><video id="transferScannerVideo" playsinline muted></video><span class="transfer-scan-line"></span></div>
-          <p class="transfer-modal-status" id="transferScannerStatus">Allow camera access to scan.</p>
-        </div>
-      </div>
       <div class="transfer-modal" id="transferSuccessModal" hidden role="dialog" aria-modal="true" aria-labelledby="transferSuccessTitle">
         <div class="transfer-modal-backdrop" data-transfer-modal-close="success"></div>
         <div class="transfer-modal-card transfer-success-card">
