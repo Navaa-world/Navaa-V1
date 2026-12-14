@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
   
 <!-- 01. STYLES: consolidated responsive stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=74">
+  <link rel="stylesheet" href="./styles.css?v=75">
   </head>
   <body>
     <main>
@@ -398,8 +398,8 @@
               <div class="refer-reward-balance">
                 <div>
                   <span class="refer-claimable-title">Est. Claimable Rewards</span>
-                  <strong id="referClaimable">— <small>NAVAA</small></strong>
                   <span class="refer-claimable-note">Claimable</span>
+                  <strong id="referClaimable">— <small>NAVAA</small></strong>
                 </div>
                 
               </div>
@@ -481,15 +481,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 22v-8.9h3l.45-3.48H13.7V7.4c0-1.01.28-1.7 1.73-1.7h1.84V2.58A24 24 0 0 0 14.6 2c-2.65 0-4.47 1.62-4.47 4.6v3.02H7.12v3.48h3.01V22h3.57Z"/></svg>
               </button>
             </div>
-            <div class="refer-share-center">
-              <button id="referShareBtn" class="refer-share-icon-btn" type="button" disabled aria-label="Share referral link" title="Share referral link">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <svg class="refer-share-gift" viewBox="0 0 24 24" aria-hidden="true">
-                  <path class="gift-box-base" d="M3.5 10h17v10.5h-17zM2.5 7h19v3h-19zM11 7v13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                  <path class="gift-box-lid" d="M12 7C8 7 5 6.5 5 4.5 5 2.2 9 2.4 12 7Zm0 0c4 0 7-.5 7-2.5 0-2.3-4-2.1-7 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </button>
-            </div>
+
           </section>
 
           <section class="refer-how-section" id="referHowItWorks" aria-labelledby="referHowTitle">
@@ -524,10 +516,34 @@
             <p class="refer-how-footnote">Referral links unlock after your first successful stake. Referral rewards are credited on-chain and appear under Est. Claimable Rewards when eligible.</p>
           </section>
 
-
-
+          <div class="refer-page-share-footer">
+            <button id="referShareBtn" class="refer-share-icon-btn" type="button" disabled aria-label="Share referral link" title="Share referral link">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
+            </button>
+          </div>
         </div>
       </section>
+      <div class="refer-share-sheet" id="referShareSheet" aria-hidden="true">
+        <button class="refer-share-sheet-backdrop" type="button" data-refer-sheet-close aria-label="Close share panel"></button>
+        <section class="refer-share-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="referShareSheetTitle">
+          <div class="refer-share-sheet-handle" aria-hidden="true"></div>
+          <div class="refer-share-sheet-heading">
+            <h2 id="referShareSheetTitle">Share referral link</h2>
+            <button type="button" class="refer-share-sheet-close" data-refer-sheet-close aria-label="Close">×</button>
+          </div>
+          <p class="refer-share-sheet-caption">Invite friends to NAVAA and earn referral rewards.</p>
+          <div class="refer-share-sheet-preview" id="referShareSheetPreview">Your referral link will appear here.</div>
+          <div class="refer-share-sheet-grid">
+            <button type="button" data-refer-sheet-action="whatsapp"><span class="refer-sheet-app refer-sheet-whatsapp">◉</span><small>WhatsApp</small></button>
+            <button type="button" data-refer-sheet-action="telegram"><span class="refer-sheet-app refer-sheet-telegram">➤</span><small>Telegram</small></button>
+            <button type="button" data-refer-sheet-action="x"><span class="refer-sheet-app refer-sheet-x">𝕏</span><small>X</small></button>
+            <button type="button" data-refer-sheet-action="facebook"><span class="refer-sheet-app refer-sheet-facebook">f</span><small>Facebook</small></button>
+            <button type="button" data-refer-sheet-action="instagram"><span class="refer-sheet-app refer-sheet-instagram">◎</span><small>Instagram</small></button>
+            <button type="button" data-refer-sheet-action="copy"><span class="refer-sheet-app refer-sheet-copy">▢</span><small>Copy link</small></button>
+          </div>
+          <button type="button" class="refer-share-more-btn" data-refer-sheet-action="more">More sharing options</button>
+        </section>
+      </div>
       
       <!--======================================
                       EXCHANGE PAGE
