@@ -5849,3 +5849,39 @@ body:has(#pageRefer.active) .refer-header-actions{
 @media(max-width:600px){
   body:has(#pageRefer.active) .top{padding:0 14px}
 }
+
+
+/* 2026-12-14: Refer page claimable rewards layout refinement */
+#pageRefer .refer-reward-balance{
+  align-items:flex-start;
+  justify-content:flex-start;
+  padding:8px 10px 12px;
+}
+#pageRefer .refer-reward-balance span{
+  display:block;
+  font-size:15px;
+  font-weight:400;
+  letter-spacing:0;
+}
+#pageRefer .refer-reward-balance strong{
+  display:block;
+}
+#pageRefer .refer-withdraw-controls{
+  width:100%;
+  padding:0 10px 8px;
+}
+#pageRefer .refer-withdraw-controls .refer-amount-label{
+  margin:0 0 8px;
+}
+#pageRefer .refer-reward-panel .refer-withdraw-layout{
+  display:block;
+}
+#pageRefer .refer-invite-hero{
+  margin-top:18px;
+  margin-bottom:18px;
+}
+@media(max-width:700px){
+  #pageRefer .refer-reward-balance{padding:7px 8px 10px}
+  #pageRefer .refer-withdraw-controls{padding:0 8px 7px}
+  #pageRefer .refer-invite-hero{margin-top:14px;margin-bottom:15px}
+}
