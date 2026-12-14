@@ -77,7 +77,8 @@
   // Exchange balances follow the main app's explicit wallet connection state.
   function isMainWalletConnected() {
     const label = $("connectBtn")?.textContent?.trim() || "";
-    return /^0x[0-9a-f]{4}\.\.\.[0-9a-f]{4}$/i.test(label);
+    return /^0x[0-9a-f]{40}$/i.test(label) ||
+      /^0x[0-9a-f]{4}\.\.\.[0-9a-f]{4}$/i.test(label);
   }
 
   function updateQuoteVisibility() {
