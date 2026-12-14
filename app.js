@@ -99,7 +99,7 @@
         let walletAddress = null;
 
         function shortAddress(address) {
-          return address.slice(0, 6) + '...' + address.slice(-4);
+          return address;
         }
         
         function showBalance(value) {
@@ -375,7 +375,8 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
             'exchange',
             'positions',
             'history',
-            'transfer'
+            'transfer',
+            'help'
           ];
 
           if (!validPages.includes(pageName)) return;
@@ -428,7 +429,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           const pageName = event.state?.navaaPage;
           const currentPage = document.querySelector('.app-page.active')?.id
             ?.replace('page', '').toLowerCase();
-          if (pageName && ['dashboard','earn','refer','exchange','positions','history','transfer'].includes(pageName)
+          if (pageName && ['dashboard','earn','refer','exchange','positions','history','transfer','help'].includes(pageName)
               && pageName !== currentPage) {
             showPage(pageName, true);
           }
@@ -557,6 +558,28 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           button.addEventListener('click', () => {
             showPage(button.dataset.pageTarget);
 
+          });
+        });
+
+        /* NAVAA Help & Support topic guidance */
+        const helpGuides = {
+          wallet: ["Wallet & connection", "Connect using MetaMask, Trust Wallet or SafePal. NAVAA operates on Polygon Mainnet (Chain ID 137). Keep your recovery phrase private and never share it."],
+          transfer: ["Send & receive NAVAA", "Use a valid Polygon wallet address when sending. Check the recipient and amount carefully before confirming the transaction in your wallet. Network gas is paid separately in POL."],
+          earn: ["Earn & staking", "Review the lock period, minimum stake and claim rules in the Earn section before staking. Confirm every transaction in your wallet."],
+          referral: ["Referral rewards", "Referral rewards are linked to eligible first stakes. Check the Refer section while connected to the wallet that made the referral."]
+        };
+        document.querySelectorAll("[data-help-topic]").forEach(button => {
+          button.addEventListener("click", () => {
+            const guide = helpGuides[button.dataset.helpTopic];
+            const panel = document.getElementById("helpAnswer");
+            if (!guide || !panel) return;
+            panel.replaceChildren();
+            const heading = document.createElement("h3");
+            heading.textContent = guide[0];
+            const paragraph = document.createElement("p");
+            paragraph.textContent = guide[1];
+            panel.append(heading, paragraph);
+            panel.hidden = false;
           });
         });
 
