@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
   
 <!-- 01. STYLES: consolidated responsive stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=75">
+  <link rel="stylesheet" href="./styles.css?v=76">
   </head>
   <body>
     <main>
@@ -459,10 +459,13 @@
             <label class="refer-field-label" for="referLinkInput">Your referral link</label>
             <div class="refer-link-row">
               <input id="referLinkInput" type="text" readonly aria-readonly="true" placeholder="Connect your wallet to generate a link">
+              <button id="referCopyBtn" class="refer-inline-copy-btn" type="button" disabled aria-label="Copy referral link" title="Copy referral link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+              </button>
             </div>
-            <div class="refer-action-row">
-              <button id="referCopyBtn" type="button" disabled>Copy link</button>
-              
+            <p class="refer-link-status" id="referLinkStatus" role="status" aria-live="polite"></p>
+            <div class="refer-action-row refer-invite-action-row">
+              <button id="referShareBtn" class="refer-invite-btn" type="button" disabled>Invite</button>
             </div>
             <div class="refer-social-section" aria-label="Share your referral link on social media">
               <button class="refer-social-btn refer-social-telegram" type="button" data-refer-social="telegram" aria-label="Share on Telegram" title="Telegram">
@@ -517,8 +520,13 @@
           </section>
 
           <div class="refer-page-share-footer">
-            <button id="referShareBtn" class="refer-share-icon-btn" type="button" disabled aria-label="Share referral link" title="Share referral link">
+            <button id="referBottomShareBtn" class="refer-share-icon-btn" type="button" aria-label="Share referral link" title="Share referral link">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2"/></svg>
+              <svg class="refer-share-gift" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="refer-gift-base" d="M3.5 9h17v12h-17zM2.5 6h19v3h-19zM12 6v15" fill="#d92d32" stroke="#d92d32" stroke-width="1.2" stroke-linejoin="round"/>
+                <path class="refer-gift-ribbon" d="M12 6C7 6 5 5.5 5 3.8 5 2 9 2.1 12 6Zm0 0c5 0 7-.5 7-2.2C19 2 15 2.1 12 6Z" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round"/>
+                <path d="M12 6v15" fill="none" stroke="#f5c542" stroke-width="2"/>
+              </svg>
             </button>
           </div>
         </div>
