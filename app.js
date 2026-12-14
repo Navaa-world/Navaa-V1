@@ -1798,23 +1798,35 @@ if (referralInput) {
         let rpcAvailable = false;
         try {
           const latestBlock = await provider.getBlockNumber();
-          const filter = staking.filters.RewardClaimed();
+          const eventTopic = staking.interface.getEvent("RewardClaimed").topicHash;
+          const userTopic = ethers.zeroPadValue(ethers.getAddress(account), 32);
           const ranges = [];
           for (let fromBlock = 0; fromBlock <= latestBlock; fromBlock += HISTORY_REWARD_SCAN_WINDOW) {
             ranges.push([fromBlock, Math.min(latestBlock, fromBlock + HISTORY_REWARD_SCAN_WINDOW - 1)]);
           }
           for (let i = 0; i < ranges.length; i += 4) {
             const batch = await Promise.all(ranges.slice(i, i + 4).map(([fromBlock, toBlock]) =>
-              staking.queryFilter(filter, fromBlock, toBlock)
+              provider.getLogs({
+                address: STAKE_ADDRESS,
+                topics: [eventTopic, userTopic],
+                fromBlock,
+                toBlock
+              })
             ));
             for (const chunk of batch) {
-              for (const event of chunk) {
-                const user = String(event.args.user ?? event.args[0] ?? "").toLowerCase();
+              for (const log of chunk) {
+                const parsed = staking.interface.parseLog({ topics: log.topics, data: log.data });
+                if (!parsed || parsed.name !== "RewardClaimed") continue;
+                const user = String(parsed.args.user ?? parsed.args[0] ?? "").toLowerCase();
                 if (user !== String(account).toLowerCase()) continue;
-                const key = String(event.transactionHash || "") + ":" + String(event.index ?? event.logIndex ?? "");
+                const key = String(log.transactionHash || "") + ":" + String(log.index ?? log.logIndex ?? "");
                 if (key !== ":" && seen.has(key)) continue;
                 if (key !== ":") seen.add(key);
-                events.push(event);
+                events.push({
+                  args: parsed.args,
+                  transactionHash: log.transactionHash,
+                  index: log.index ?? log.logIndex
+                });
               }
             }
           }
