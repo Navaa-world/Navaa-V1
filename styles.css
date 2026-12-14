@@ -5782,3 +5782,70 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
 .help-answer h3,.help-contact-card strong{display:block;margin:0 0 8px;font-size:14px;font-weight:600}
 .help-answer p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
 @media(max-width:420px){.dashboard-connect-wrap{padding:0 12px}.dashboard-connect-btn{width:min(100%,310px);font-size:12px;padding:9px 12px}.transfer-quick-actions{width:100%;margin:8px 0 0}.transfer-quick-btn{min-width:74px;min-height:30px;padding:6px 11px}.help-page{width:calc(100% - 24px)}}
+
+
+/* 2026-12-14: Referral-only header and navigation treatment */
+body:has(#pageRefer.active) .bottom-nav{
+  display:none!important;
+}
+body:has(#pageRefer.active) .top{
+  justify-content:space-between;
+  min-height:var(--header-height);
+  padding:0 22px;
+  background:rgba(8,13,28,.28);
+  border:0;
+  box-shadow:none;
+  -webkit-backdrop-filter:blur(18px) saturate(155%);
+  backdrop-filter:blur(18px) saturate(155%);
+}
+body:has(#pageRefer.active) .top .brand,
+body:has(#pageRefer.active) .top .top-actions{
+  display:none!important;
+}
+.refer-header-actions{
+  display:none;
+}
+body:has(#pageRefer.active) .refer-header-actions{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  min-height:var(--header-height);
+  gap:16px;
+}
+.refer-header-back,
+.refer-header-faq{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--text);
+  text-decoration:none;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.refer-header-back svg,
+.refer-header-faq svg{
+  display:block;
+  width:23px;
+  height:23px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.refer-header-back:active,
+.refer-header-faq:active{opacity:.65;transform:scale(.96)}
+[data-theme="light"] body:has(#pageRefer.active) .top{
+  background:rgba(245,248,252,.38);
+}
+@media(max-width:600px){
+  body:has(#pageRefer.active) .top{padding:0 14px}
+}
