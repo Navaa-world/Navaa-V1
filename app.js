@@ -1519,6 +1519,67 @@ if (referralInput) {
 
   let positionsAssetLiveTimer = null;
 
+  function formatPositionsActionCountdown(target, now) {
+    const seconds = Math.max(0, Math.floor(Number(target) - now));
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainder = seconds % 60;
+    if (days > 0) return days + "d " + hours + "h";
+    if (hours > 0) return hours + "h " + minutes + "m";
+    if (minutes > 0) return minutes + "m " + remainder + "s";
+    return remainder + "s";
+  }
+
+  function updatePositionsActionStates(root, now = Math.floor(Date.now() / 1000)) {
+    root.querySelectorAll(".positions-staking-redeem").forEach(button => {
+      const unlockAt = Number(button.dataset.unlockAt || 0);
+      const withdrawn = button.dataset.withdrawn === "true";
+      const ready = !withdrawn && unlockAt > 0 && unlockAt <= now;
+      button.dataset.contractReady = String(ready);
+      button.disabled = busy || !ready;
+      if (withdrawn) {
+        button.textContent = "Redeemed ✓";
+        button.title = "Principal has already been redeemed.";
+      } else if (ready) {
+        button.textContent = "Redeem";
+        button.title = "Your 1,825-day lock period is complete. Principal withdrawal is available.";
+      } else if (unlockAt > now) {
+        const countdown = formatPositionsActionCountdown(unlockAt, now);
+        button.textContent = "Redeem · " + countdown;
+        button.title = "Redeem becomes available in " + countdown + ".";
+      } else {
+        button.textContent = "Redeem unavailable";
+        button.title = "The position unlock date could not be read.";
+      }
+      button.setAttribute("aria-label", button.title);
+    });
+
+    root.querySelectorAll(".positions-staking-claim").forEach(button => {
+      const rewardAvailable = button.dataset.rewardAvailable === "true";
+      const nextClaimAt = button.dataset.nextClaimAt;
+      const nextClaim = nextClaimAt === "" ? null : Number(nextClaimAt);
+      const ready = rewardAvailable && nextClaim !== null && Number.isFinite(nextClaim) && nextClaim <= now;
+      button.dataset.contractReady = String(ready);
+      button.disabled = busy || !ready;
+      if (!rewardAvailable) {
+        button.textContent = "No reward yet";
+        button.title = "There is no claimable staking reward for this position yet.";
+      } else if (nextClaim === null || !Number.isFinite(nextClaim)) {
+        button.textContent = "Claim status unavailable";
+        button.title = "The contract cooldown could not be read. Refresh your positions.";
+      } else if (ready) {
+        button.textContent = "Claim";
+        button.title = "Your reward is available to claim.";
+      } else {
+        const countdown = formatPositionsActionCountdown(nextClaim, now);
+        button.textContent = "Claim · " + countdown;
+        button.title = "Your next reward claim becomes available in " + countdown + ".";
+      }
+      button.setAttribute("aria-label", button.title);
+    });
+  }
+
   function updatePositionsAssetLiveValues() {
     const roots = document.querySelectorAll("#positionsAssetAccordion, #positionsHoldingStatus");
     if (!roots.length) return;
@@ -1544,6 +1605,7 @@ if (referralInput) {
         const elapsedDays = Math.min(1825, Math.max(0, Math.floor((now - started) / 86400)));
         value.textContent = elapsedDays + "/1825 Days";
       });
+      updatePositionsActionStates(root, now);
     });
   }
 
@@ -1634,14 +1696,13 @@ if (referralInput) {
       const actions = createElement("div", "positions-staking-actions");
       const redeem = createElement("button", "positions-staking-action positions-staking-redeem", "Redeem");
       redeem.type = "button";
-      redeem.dataset.contractReady = String(!holding.withdrawn && BigInt(holding.unlocksAt) <= currentTime());
-      redeem.disabled = redeem.dataset.contractReady !== "true";
+      redeem.dataset.unlockAt = holding.unlocksAt;
+      redeem.dataset.withdrawn = String(holding.withdrawn);
       redeem.addEventListener("click", () => withdrawPrincipal(BigInt(holding.number) - 1n));
       const claim = createElement("button", "positions-staking-action positions-staking-claim", "Claim");
       claim.type = "button";
-      claim.dataset.contractReady = String(BigInt(holding.rewardRaw) > 0n &&
-        holding.nextClaimAt !== null && BigInt(holding.nextClaimAt) <= currentTime());
-      claim.disabled = claim.dataset.contractReady !== "true";
+      claim.dataset.rewardAvailable = String(BigInt(holding.rewardRaw) > 0n);
+      claim.dataset.nextClaimAt = holding.nextClaimAt === null ? "" : holding.nextClaimAt;
       claim.addEventListener("click", () => claimStakingReward(BigInt(holding.number) - 1n));
       actions.append(redeem, claim);
       details.append(startRow, endRow);
@@ -1654,6 +1715,7 @@ if (referralInput) {
       });
 
       group.append(header, summary, detailsToggle, details, actions);
+      updatePositionsActionStates(group);
       root.appendChild(group);
     }
   }
