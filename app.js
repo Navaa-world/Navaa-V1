@@ -2425,7 +2425,7 @@ if (referralInput) {
       ? historyEventsCache
       : historyEventsCache.filter(item =>
           item.category === filter ||
-          ((filter === "withdrawal" || filter === "referral") && item.category === "referral-withdrawal")
+          (filter === "referral" && item.category === "referral-withdrawal")
         );
 
     document.querySelectorAll("[data-history-filter]").forEach(button => {
@@ -2452,8 +2452,13 @@ if (referralInput) {
       const row = createElement("article", "history-transaction");
       const main = createElement("div", "history-transaction-main");
       const title = createElement("strong", "history-transaction-title", item.label);
-      const meta = createElement("div", "history-transaction-meta",
-        "Block " + event.blockNumber + " · " + shorten(event.transactionHash));
+      const detailParts = [];
+      if (item.positionId !== null && item.positionId !== undefined) {
+        detailParts.push("Position #" + item.positionId);
+      }
+      if (item.date) detailParts.push(item.date);
+      detailParts.push("Block " + event.blockNumber, shorten(event.transactionHash));
+      const meta = createElement("div", "history-transaction-meta", detailParts.join(" · "));
       main.append(title, meta);
 
       const side = createElement("div", "history-transaction-side");
@@ -2587,12 +2592,12 @@ if (referralInput) {
             amountRaw = BigInt(args.referralReward);
             if (amountRaw <= 0n) continue;
           } else if (eventName === "RewardClaimed" && user === wallet) {
-            category = "reward";
-            label = "Staking Reward Claimed";
+            category = "claimed";
+            label = "Position #" + String(args.positionId) + " Reward Claimed";
             amountRaw = BigInt(args.net);
           } else if (eventName === "PrincipalWithdrawn" && user === wallet) {
-            category = "withdrawal";
-            label = "Principal Withdrawn";
+            category = "redeem";
+            label = "Position #" + String(args.positionId) + " Redeemed";
             amountRaw = BigInt(args.net);
           } else if (eventName === "ReferralWithdrawn" && user === wallet) {
             category = "referral-withdrawal";
@@ -2616,10 +2621,28 @@ if (referralInput) {
             index: logIndex
           };
 
+          const rawTimestamp = raw.timestamp ?? raw.timeStamp ?? raw.block_timestamp ?? null;
+          let eventDate = "";
+          if (rawTimestamp !== null && rawTimestamp !== undefined) {
+            const parsedDate = /^\\d+$/.test(String(rawTimestamp))
+              ? new Date(Number(rawTimestamp) * 1000)
+              : new Date(rawTimestamp);
+            if (!Number.isNaN(parsedDate.getTime())) {
+              eventDate = parsedDate.toLocaleString("en-IN", {
+                day: "2-digit", month: "short", year: "numeric",
+                hour: "2-digit", minute: "2-digit", hour12: true
+              });
+            }
+          }
+
           events.push({
             event,
             category,
             label,
+            positionId: eventName === "RewardClaimed" || eventName === "PrincipalWithdrawn"
+              ? String(args.positionId)
+              : null,
+            date: eventDate,
             amount: formatAmount(amountRaw) + " NAVAA"
           });
         } catch (parseError) {
@@ -2633,6 +2656,30 @@ if (referralInput) {
         }
         return b.event.index - a.event.index;
       });
+
+      // Blockscout log timestamps are used when present; fetch missing block
+      // timestamps once per block so every entry still shows its confirmed date.
+      const blocksNeedingDate = [...new Set(events
+        .filter(item => !item.date)
+        .map(item => item.event.blockNumber))];
+      const blockDates = new Map();
+      await Promise.all(blocksNeedingDate.map(async blockNumber => {
+        try {
+          const block = await provider.getBlock(blockNumber);
+          if (block?.timestamp) {
+            blockDates.set(blockNumber, new Date(Number(block.timestamp) * 1000)
+              .toLocaleString("en-IN", {
+                day: "2-digit", month: "short", year: "numeric",
+                hour: "2-digit", minute: "2-digit", hour12: true
+              }));
+          }
+        } catch (dateError) {
+          console.warn("Could not load transaction block date:", blockNumber, dateError);
+        }
+      }));
+      for (const item of events) {
+        if (!item.date) item.date = blockDates.get(item.event.blockNumber) || "Date unavailable";
+      }
 
       historyPartialLoad = false;
       historyEventsCache = events;
