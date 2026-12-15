@@ -6486,3 +6486,86 @@ body.earn-modal-open { overflow: hidden; }
 
 /* NAVAA history back control — compact responsive Binance-style hit area. */
 @media(max-width:420px){#pageHistory .history-section-header .earn-back-button{flex-basis:38px;width:38px;height:38px}#pageHistory .history-section-header .earn-back-button svg{width:21px;height:21px}}
+
+
+/* NAVAA EXCHANGE — concise user information panel */
+#pageExchange .ex-about {
+  width: 100%;
+  max-width: 620px;
+  margin: 18px auto 0;
+  padding: 19px 20px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0,0,0,.045);
+}
+#pageExchange .ex-about-heading { margin-bottom: 15px; }
+#pageExchange .ex-about-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.25px;
+}
+#pageExchange .ex-about-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.25px;
+}
+#pageExchange .ex-about-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+#pageExchange .ex-about-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+#pageExchange .ex-about-item {
+  display: flex;
+  min-width: 0;
+  min-height: 67px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 72%, var(--surface));
+}
+#pageExchange .ex-about-value {
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+#pageExchange .ex-about-label {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+#pageExchange .ex-about-note {
+  margin: 13px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+}
+#pageExchange .ex-about-note strong { color: var(--text); }
+@media (max-width: 420px) {
+  #pageExchange .ex-about { margin-top: 14px; padding: 16px 13px; border-radius: 12px; }
+  #pageExchange .ex-about-highlights { gap: 7px; }
+  #pageExchange .ex-about-item { min-height: 62px; padding: 9px 8px; }
+  #pageExchange .ex-about-value { font-size: 16px; }
+  #pageExchange .ex-about-label { font-size: 9px; }
+  #pageExchange .ex-about-note { font-size: 9px; }
+}
