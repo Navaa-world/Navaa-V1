@@ -5621,7 +5621,23 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
   line-height:1.25;font-weight:650;letter-spacing:-.15px;text-align:left;
 }
 #pageHistory .history-section-header .earn-back-button{
-  flex:0 0 40px;width:40px;height:40px;
+  display:grid;place-items:center;flex:0 0 clamp(38px,4vw,44px);
+  width:clamp(38px,4vw,44px);height:clamp(38px,4vw,44px);
+  min-width:0;margin:0;padding:0;border:0;border-radius:50%;
+  background:transparent;color:var(--text);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:background .18s ease,transform .18s ease;
+}
+#pageHistory .history-section-header .earn-back-button svg{
+  display:block;width:clamp(20px,2.2vw,23px);height:clamp(20px,2.2vw,23px);
+  fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+}
+#pageHistory .history-section-header .earn-back-button:hover{
+  background:color-mix(in srgb,var(--text) 8%,transparent);
+}
+#pageHistory .history-section-header .earn-back-button:active{transform:scale(.94)}
+#pageHistory .history-section-header .earn-back-button:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
 }
 #pageHistory .history-section-header .earn-header-spacer{display:none}
 #pageHistory .history-filter-wrap{
@@ -5681,7 +5697,7 @@ body.earn-keyboard-open #pageEarn .earn-stake-panel .earn-action-buttons{
 @media(max-width:420px){
   #pageHistory .history-page{padding:14px 11px calc(98px + env(safe-area-inset-bottom))}
   #pageHistory .history-section-header{margin-bottom:14px;gap:6px}
-  #pageHistory .history-section-header .earn-back-button{flex-basis:36px;width:36px;height:36px}
+  #pageHistory .history-section-header .earn-back-button{flex-basis:38px;width:38px;height:38px}
   #pageHistory .history-section-header h1{font-size:16px}
   #pageHistory .history-filter{min-height:44px;padding:7px 1px 10px;font-size:10px;letter-spacing:-.15px}
   #pageHistory .history-filter::after{left:12%;right:12%}
@@ -6466,3 +6482,7 @@ body.earn-modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .earn-success-modal, .earn-success-dialog { transition: none; }
 }
+
+
+/* NAVAA history back control — compact responsive Binance-style hit area. */
+@media(max-width:420px){#pageHistory .history-section-header .earn-back-button{flex-basis:38px;width:38px;height:38px}#pageHistory .history-section-header .earn-back-button svg{width:21px;height:21px}}
