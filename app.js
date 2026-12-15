@@ -2624,7 +2624,7 @@ if (referralInput) {
           const rawTimestamp = raw.timestamp ?? raw.timeStamp ?? raw.block_timestamp ?? null;
           let eventDate = "";
           if (rawTimestamp !== null && rawTimestamp !== undefined) {
-            const parsedDate = /^\\d+$/.test(String(rawTimestamp))
+            const parsedDate = /^\d+$/.test(String(rawTimestamp))
               ? new Date(Number(rawTimestamp) * 1000)
               : new Date(rawTimestamp);
             if (!Number.isNaN(parsedDate.getTime())) {
@@ -2648,6 +2648,63 @@ if (referralInput) {
         } catch (parseError) {
           console.warn("Skipping an unreadable NAVAA contract log:", parseError);
         }
+      }
+
+      // Match the Position page's reliable on-chain RewardClaimed scan.
+      // The indexed Blockscout endpoint can omit older claim events, so query
+      // Polygon RPC directly and merge any missing claims into History.
+      try {
+        const latestBlock = await provider.getBlockNumber();
+        const claimTopic = staking.interface.getEvent("RewardClaimed").topicHash;
+        const walletTopic = ethers.zeroPadValue(ethers.getAddress(account), 32);
+        const ranges = [];
+        for (let fromBlock = 0; fromBlock <= latestBlock; fromBlock += HISTORY_REWARD_SCAN_WINDOW) {
+          ranges.push([fromBlock, Math.min(latestBlock, fromBlock + HISTORY_REWARD_SCAN_WINDOW - 1)]);
+        }
+        for (let i = 0; i < ranges.length; i += 4) {
+          const batch = await Promise.all(ranges.slice(i, i + 4).map(([fromBlock, toBlock]) =>
+            provider.getLogs({
+              address: STAKE_ADDRESS,
+              topics: [claimTopic, walletTopic],
+              fromBlock,
+              toBlock
+            })
+          ));
+          for (const chunk of batch) {
+            for (const log of chunk) {
+              try {
+                const parsed = staking.interface.parseLog({ topics: log.topics, data: log.data });
+                if (!parsed || parsed.name !== "RewardClaimed") continue;
+                const user = String(parsed.args.user ?? parsed.args[0] ?? "").toLowerCase();
+                if (user !== wallet) continue;
+                const txHash = String(log.transactionHash || "");
+                const logIndex = Number(log.index ?? log.logIndex ?? 0);
+                const uniqueKey = txHash.toLowerCase() + ":" + logIndex;
+                if (seen.has(uniqueKey)) continue;
+                seen.add(uniqueKey);
+                const amountRaw = BigInt(parsed.args.net ?? parsed.args[4] ?? 0n);
+                events.push({
+                  event: {
+                    args: parsed.args,
+                    fragment: parsed.fragment,
+                    blockNumber: Number(log.blockNumber),
+                    transactionHash: txHash,
+                    index: logIndex
+                  },
+                  category: "claimed",
+                  label: "Position #" + String(parsed.args.positionId ?? parsed.args[1]) + " Reward Claimed",
+                  positionId: String(parsed.args.positionId ?? parsed.args[1]),
+                  date: "",
+                  amount: formatAmount(amountRaw) + " NAVAA"
+                });
+              } catch (claimParseError) {
+                console.warn("Skipping an unreadable on-chain claim log:", claimParseError);
+              }
+            }
+          }
+        }
+      } catch (claimScanError) {
+        console.warn("Direct on-chain claim scan unavailable; retaining indexed history results:", claimScanError);
       }
 
       events.sort((a, b) => {
