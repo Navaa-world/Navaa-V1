@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
   
 <!-- 01. STYLES: consolidated responsive stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=82">
+  <link rel="stylesheet" href="./styles.css?v=83">
   </head>
   <body>
     <main>
@@ -369,6 +369,22 @@
                 </button>
               </div>
 
+              <div class="earn-success-modal" id="earnSuccessModal" aria-hidden="true">
+                <div class="earn-success-dialog" role="dialog" aria-modal="true" aria-labelledby="earnSuccessTitle">
+                  <div class="earn-success-mark" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path d="m13 24 7 7 15-16"/></svg>
+                  </div>
+                  <p class="earn-success-eyebrow">POLYGON NETWORK · CONFIRMED</p>
+                  <h2 id="earnSuccessTitle">Transaction Successful</h2>
+                  <p class="earn-success-message" id="earnSuccessMessage"></p>
+                  <div class="earn-success-amount-wrap">
+                    <span>Confirmed amount</span>
+                    <strong id="earnSuccessAmount">— NAVAA</strong>
+                  </div>
+                  <a class="earn-success-tx" id="earnSuccessTx" href="#" target="_blank" rel="noopener noreferrer" hidden>View transaction on PolygonScan ↗</a>
+                  <button type="button" class="earn-success-close" id="earnSuccessClose">Continue</button>
+                </div>
+              </div>
 
       </div>
 
@@ -839,7 +855,7 @@
     ===============================================--->
     <!-- Application logic moved to app.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="app.js?v=71"></script>
+  <script src="app.js?v=72"></script>
   <script src="exchange.js?v=3"></script>
 </body>
 </html>
