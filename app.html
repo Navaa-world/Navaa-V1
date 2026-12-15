@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
   
 <!-- 01. STYLES: consolidated responsive stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=84">
+  <link rel="stylesheet" href="./styles.css?v=85">
   </head>
   <body>
     <main>
@@ -637,6 +637,31 @@
               <button type="button" class="ex-trade-button" id="exTradeBtn" disabled>Loading exchange…</button>
             </section>
           </div>
+
+          <section class="ex-about" aria-labelledby="exAboutTitle">
+            <div class="ex-about-heading">
+              <span class="ex-about-kicker">NAVAA EXCHANGE</span>
+              <h2 id="exAboutTitle">About Exchange</h2>
+              <p>Swap POL and NAVAA directly through the Polygon smart contract at a contract-set rate.</p>
+            </div>
+
+            <div class="ex-about-highlights">
+              <article class="ex-about-item">
+                <span class="ex-about-value">0.2%</span>
+                <span class="ex-about-label">Exchange fee</span>
+              </article>
+              <article class="ex-about-item">
+                <span class="ex-about-value">0.5%</span>
+                <span class="ex-about-label">Slippage protection</span>
+              </article>
+              <article class="ex-about-item">
+                <span class="ex-about-value">POL</span>
+                <span class="ex-about-label">Network gas fee</span>
+              </article>
+            </div>
+
+            <p class="ex-about-note"><strong>Important:</strong> This is a fixed-rate exchange, not an AMM liquidity pool. Rates may change and trades depend on available contract reserves. Review the live quote and minimum received before confirming.</p>
+          </section>
           
         </div>
       </section>
