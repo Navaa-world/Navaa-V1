@@ -376,7 +376,8 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
             'positions',
             'history',
             'transfer',
-            'help'
+            'help',
+            'legal'
           ];
 
           if (!validPages.includes(pageName)) return;
@@ -421,6 +422,12 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           }));
         }
 
+        document.getElementById('legalPageLink')?.addEventListener('click', () => showPage('legal'));
+        document.getElementById('legalBackBtn')?.addEventListener('click', () => {
+          if (history.state?.navaaPage) history.back();
+          else showPage('help');
+        });
+
         // Keep mobile browser Back navigation in sync with the visible app page.
         history.replaceState({ navaaPage: 'dashboard' }, '', location.href);
         window.addEventListener('popstate', event => {
@@ -429,7 +436,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           const pageName = event.state?.navaaPage;
           const currentPage = document.querySelector('.app-page.active')?.id
             ?.replace('page', '').toLowerCase();
-          if (pageName && ['dashboard','earn','refer','exchange','positions','history','transfer','help'].includes(pageName)
+          if (pageName && ['dashboard','earn','refer','exchange','positions','history','transfer','help','legal'].includes(pageName)
               && pageName !== currentPage) {
             showPage(pageName, true);
           }
