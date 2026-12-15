@@ -729,6 +729,52 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
     el.style.color = error ? "#f6465d" : "";
   }
 
+  function showEarnSuccessModal(type, amount, txHash) {
+    const modal = $("earnSuccessModal");
+    if (!modal) return;
+
+    const isStake = type === "stake";
+    const title = $("earnSuccessTitle");
+    const message = $("earnSuccessMessage");
+    const amountLabel = $("earnSuccessAmount");
+    const txLink = $("earnSuccessTx");
+
+    if (title) title.textContent = isStake ? "Staking Successful" : "Approval Successful";
+    if (message) message.textContent = isStake
+      ? "Your NAVAA stake has been confirmed on the Polygon network."
+      : "Your NAVAA token approval has been confirmed. You can now stake your tokens.";
+    if (amountLabel) {
+      amountLabel.textContent = formatAmount(amount) + " NAVAA";
+    }
+    if (txLink) {
+      txLink.href = "https://polygonscan.com/tx/" + txHash;
+      txLink.hidden = !txHash;
+    }
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("earn-modal-open");
+    const closeButton = $("earnSuccessClose");
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeEarnSuccessModal() {
+    const modal = $("earnSuccessModal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("earn-modal-open");
+  }
+
+  const earnSuccessModal = $("earnSuccessModal");
+  if (earnSuccessModal) {
+    const closeButton = $("earnSuccessClose");
+    if (closeButton) closeButton.addEventListener("click", closeEarnSuccessModal);
+    earnSuccessModal.addEventListener("click", event => {
+      if (event.target === earnSuccessModal) closeEarnSuccessModal();
+    });
+  }
+
   function setReferralStatus(message, error = false) {
     const el = $("earnReferralStatus");
     if (!el) return;
@@ -2080,11 +2126,18 @@ if (referralInput) {
 
       setStatus("Approval submitted. Waiting for confirmation...");
 
-      await tx.wait();
+      const receipt = await tx.wait();
+      if (!receipt || Number(receipt.status) !== 1) {
+        throw new Error("Approval transaction was not confirmed successfully.");
+      }
 
       allowanceRaw = await token.allowance(account, STAKE_ADDRESS);
+      if (allowanceRaw < amount) {
+        throw new Error("Approval transaction confirmed, but the required allowance is not available yet.");
+      }
 
       setStatus("NAVAA approval successful. You can now stake.");
+      showEarnSuccessModal("approve", amount, tx.hash);
 
     } catch (error) {
       setStatus(showError(error), true);
@@ -2166,7 +2219,10 @@ if (referralInput) {
 
       setStatus("Staking submitted. Waiting for blockchain confirmation...");
 
-      await tx.wait();
+      const receipt = await tx.wait();
+      if (!receipt || Number(receipt.status) !== 1) {
+        throw new Error("Staking transaction was not confirmed successfully.");
+      }
 
       const amountInput = $("earnStakeAmount");
       const referralInput = $("earnReferrer");
@@ -2175,6 +2231,7 @@ if (referralInput) {
       if (referralInput) referralInput.value = "";
 
       setStatus("Staking successful! Your position has been created.");
+      showEarnSuccessModal("stake", amount, tx.hash);
 
     } catch (error) {
       setStatus(showError(error), true);
