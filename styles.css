@@ -6591,3 +6591,12 @@ body.earn-modal-open { overflow: hidden; }
 .help-contact-note{margin:10px 2px 0;color:var(--muted);font-size:10px;line-height:1.65}
 @media(max-width:520px){.help-contact-grid{grid-template-columns:1fr}.help-contact-link{min-height:70px}}
 @media(prefers-reduced-motion:reduce){.help-contact-link{transition:none}}
+
+
+/* NAVAA referral share preview — responsive banner card */
+.refer-share-sheet-preview{display:flex;align-items:center;gap:12px;padding:10px;white-space:normal;direction:ltr;min-width:0}
+.refer-share-sheet-banner{display:block;width:88px;height:88px;flex:0 0 88px;object-fit:cover;object-position:center;border-radius:10px;border:1px solid var(--line)}
+.refer-share-sheet-preview-copy{display:flex;flex-direction:column;gap:7px;min-width:0}
+.refer-share-sheet-preview-copy strong{color:var(--text);font-size:12px;font-weight:700}
+.refer-share-sheet-preview-copy span{color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:420px){.refer-share-sheet-banner{width:72px;height:72px;flex-basis:72px}.refer-share-sheet-preview{gap:9px;padding:8px}}
