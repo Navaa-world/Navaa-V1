@@ -3516,16 +3516,7 @@ function bindWalletEvents() {
   }
 
   function referralShareMessage(url){
-    return [
-      "🌐 Discover NAVAA — one ecosystem, multiple possibilities.",
-      "💱 Explore POL ↔ NAVAA exchange at a contract-set rate (fees and available reserves apply).",
-      "🔐 Explore NAVAA staking: 0.07% simple daily reward rate, subject to the 1,825-day lock, contract terms and reward-reserve availability. Rewards are not guaranteed.",
-      "🤝 Invite others: eligible referrers may receive a 12% reward on a referred user's first eligible stake.",
-      "📊 My lifetime referral rewards to date: "+referralRewardText()+".",
-      "Explore the platform and review all terms and risks before participating:",
-      url,
-      "⚠️ Crypto assets involve risk. Never share your seed phrase or private keys."
-    ].join("\\n");
+    return "🌐 Discover NAVAA.\\n✨ Explore. Connect. Grow.\\n🚀 Join Now: "+url;
   }
 
   function shareNative(){
