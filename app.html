@@ -743,7 +743,34 @@
             <button type="button" class="help-topic" data-help-topic="referral"><span class="help-topic-icon">♧</span><span><strong>Referral rewards</strong><small>Referrals and reward tracking</small></span><b>›</b></button>
           </div>
           <div class="help-answer" id="helpAnswer" hidden></div>
-          <div class="help-contact-card"><strong>Need more help?</strong><p>Choose a topic above to view guidance for using NAVAA.</p></div>
+          <section class="help-contact-section" aria-labelledby="helpContactTitle">
+            <h2 class="help-section-title" id="helpContactTitle">Contact us</h2>
+            <div class="help-contact-grid">
+              <a class="help-contact-link" href="mailto:navaaworld@gmail.com?subject=NAVAA%20Support" aria-label="Email NAVAA support at navaaworld@gmail.com">
+                <span class="help-contact-brand help-contact-gmail" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3.5 6.5v11" fill="none" stroke="#4285F4" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M20.5 6.5v11" fill="none" stroke="#34A853" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M3.5 17.5h17" fill="none" stroke="#FBBC04" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="m3.5 6.5 8.5 6.3 8.5-6.3" fill="none" stroke="#EA4335" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="help-contact-copy"><strong>Email support</strong><small>navaaworld@gmail.com</small></span>
+                <span class="help-contact-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a class="help-contact-link" href="https://t.me/NavaaOfficialCommunity" target="_blank" rel="noopener noreferrer" aria-label="Open NAVAA Official Community on Telegram">
+                <span class="help-contact-brand help-contact-telegram" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="12" fill="#229ED9"/>
+                    <path d="m5.2 11.7 12.9-5c.6-.2 1.1.2.9 1l-2.2 10.1c-.2.8-.7 1-1.3.6l-3.5-2.6-1.7 1.7c-.2.2-.4.4-.8.4l.3-3.6 6.6-6c.3-.3-.1-.4-.5-.2l-8.2 5.2-3.5-1.1c-.8-.3-.8-.8 1-1.5Z" fill="#fff"/>
+                  </svg>
+                </span>
+                <span class="help-contact-copy"><strong>Telegram community</strong><small>NAVAA Official Community</small></span>
+                <span class="help-contact-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p class="help-contact-note">Never share your wallet password, private key or recovery phrase with anyone. Telegram community messages may be visible to other group members.</p>
+          </section>
           <h2 class="help-section-title">Legal & transparency</h2>
           <button type="button" class="help-topic legal-entry" id="legalPageLink">
             <span class="help-topic-icon" aria-hidden="true">§</span>
@@ -788,14 +815,16 @@
             <details class="legal-doc">
               <summary><span class="legal-num">02</span><span><strong>Privacy Notice</strong><small>Wallet data, public blockchain records and third parties</small></span><b>＋</b></summary>
               <div class="legal-copy">
-                <h3>Wallet and public information</h3>
-                <p>When you connect a wallet, the interface may access the public wallet address and information needed to display balances, positions, quotes and transaction status. Wallet addresses and on-chain activity are public on the Polygon network and are not confidential personal data once recorded on-chain.</p>
+                <h3>Information used by the interface</h3>
+                <p>When you connect a wallet, the interface may read your public Polygon wallet address and relevant on-chain information, such as token balances, staking positions and transaction status. This information is used to provide the wallet, exchange, staking, referral and history features. A wallet address and its transaction history are publicly visible on the blockchain and may still be personal data if they can be linked to an identifiable person. Confirmed on-chain records generally cannot be edited or deleted by the project.</p>
+                <h3>Information you choose to send to support</h3>
+                <p>If you contact NAVAA by email or Telegram, the relevant service may process your email address, Telegram profile details and the message or information you choose to share. Email is handled by your email provider; Telegram messages and group activity are handled by Telegram under its own terms and privacy policy. Messages posted in the Telegram community may be visible to other group members. Share only information needed to explain your issue.</p>
                 <h3>What you should never provide</h3>
-                <p>The NAVAA interface should never require your wallet password, private key or recovery/seed phrase. Do not disclose these to anyone claiming to represent NAVAA. Signing a message and authorising a blockchain transaction are different actions; read wallet prompts carefully.</p>
+                <p>NAVAA support should never ask for your wallet password, private key, recovery phrase or seed phrase. Never send these details by email or Telegram. Signing a message and authorising a blockchain transaction are different actions; read wallet prompts carefully.</p>
                 <h3>Third-party services</h3>
-                <p>Wallet providers, RPC services, blockchain explorers and the website hosting provider may process technical or usage information under their own privacy terms. Blockchain data is maintained by the network and cannot ordinarily be edited or deleted by the project.</p>
-                <h3>Data minimisation</h3>
-                <p>Do not submit sensitive personal information through the interface. This notice will be expanded if the project introduces accounts, support forms, analytics or other data collection features. Any future legal entity and contact details will be added when established.</p>
+                <p>Wallet providers, RPC services, blockchain explorers, website hosting and communication providers may process technical, wallet-related or support information under their own terms and privacy notices. Their handling of information is outside the direct control of the NAVAA website interface.</p>
+                <h3>Privacy questions and data minimisation</h3>
+                <p>Do not submit unnecessary sensitive personal information. For privacy questions about the NAVAA website, contact navaaworld@gmail.com. This notice describes the current interface and should be reviewed if the project adds accounts, analytics, support forms or other data-processing features, or if its operating structure changes.</p>
               </div>
             </details>
             <details class="legal-doc">
@@ -845,7 +874,7 @@
               </div>
             </details>
           </div>
-          <p class="legal-footnote">Last updated: 15 December 2026 · This information is a general project disclosure, not a substitute for legal advice. Use of the interface remains subject to applicable law.</p>
+          <p class="legal-footnote">Last updated: 19 December 2026 · This information is a general project disclosure, not a substitute for legal advice. Use of the interface remains subject to applicable law.</p>
         </div>
       </section>
       <!-- GLOBAL BOTTOM NAVIGATION -->
