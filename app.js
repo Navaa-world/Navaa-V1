@@ -3516,7 +3516,7 @@ function bindWalletEvents() {
   }
 
   function referralShareMessage(url){
-    return "🌐 Discover NAVAA.\\n✨ Explore. Connect. Grow.\\n🚀 Join Now: "+url;
+    return "🌐 Discover NAVAA.\n✨ Explore. Connect. Grow.\n🚀 Join Now: "+url;
   }
 
   function shareNative(){
