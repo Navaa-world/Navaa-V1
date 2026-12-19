@@ -3465,7 +3465,7 @@ function bindWalletEvents() {
 
   async function createReferralShareFile(rewardLabel=referralRewardText()){
     const image=new Image();
-    image.src="./navaa-referral-share.webp";
+    image.src="./navaa-referral-share.jpg";
     await new Promise((resolve,reject)=>{
       image.onload=resolve;
       image.onerror=()=>reject(new Error("Referral banner could not be loaded."));
@@ -3516,7 +3516,7 @@ function bindWalletEvents() {
   }
 
   function referralShareMessage(url){
-    return "🌐 Discover NAVAA.\n✨ Explore. Connect. Grow.\n🚀 Join Now: "+url;
+    return "Join Now NAVAA\n"+url;
   }
 
   function shareNative(){
