@@ -3447,8 +3447,8 @@ function bindWalletEvents() {
     const url=linkValue();
     if(!url){setText("referLinkStatus",account?"Complete your first NAVAA stake to unlock your referral link.":"Connect your wallet first.");return;}
     const sheet=$("referShareSheet");
-    const preview=$("referShareSheetPreview");
-    if(preview)preview.textContent=url;
+    const previewUrl=$("referShareSheetUrl");
+    if(previewUrl)previewUrl.textContent=url;
     if(sheet){sheet.classList.add("is-open");sheet.setAttribute("aria-hidden","false");document.body.classList.add("refer-share-open");}
   }
   function closeShareSheet(){
@@ -3456,24 +3456,88 @@ function bindWalletEvents() {
     if(sheet){sheet.classList.remove("is-open");sheet.setAttribute("aria-hidden","true");}
     document.body.classList.remove("refer-share-open");
   }
+  function referralRewardText(){
+    const value=($("referLifetimeEarned")?.textContent||"0 NAVAA").trim();
+    return value==="—"||!value?"0 NAVAA":value;
+  }
+
+  async function createReferralShareFile(){
+    const image=new Image();
+    image.src="./navaa-referral-share.webp";
+    await new Promise((resolve,reject)=>{
+      image.onload=resolve;
+      image.onerror=()=>reject(new Error("Referral banner could not be loaded."));
+    });
+    const canvas=document.createElement("canvas");
+    canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+    const ctx=canvas.getContext("2d");
+    if(!ctx)throw new Error("Image sharing is not supported on this device.");
+    const w=canvas.width,h=canvas.height;
+    ctx.drawImage(image,0,0,w,h);
+
+    // Correct the artwork: 12% applies to the referred user's first stake.
+    const x=w*.065,y=h*.493,cw=w*.56,ch=h*.064;
+    const shade=ctx.createLinearGradient(x,0,x+cw,0);
+    shade.addColorStop(0,"rgba(2,15,23,.98)");
+    shade.addColorStop(1,"rgba(2,15,23,.82)");
+    ctx.fillStyle=shade;ctx.fillRect(x,y,cw,ch);
+    ctx.fillStyle="#f4fbff";
+    ctx.font="600 "+Math.max(18,Math.round(w*.027))+"px Arial";
+    ctx.textBaseline="middle";
+    ctx.fillText("on your friend's first stake.",x+4,y+ch*.53);
+
+    // Show actual lifetime referral rewards, not projected profit.
+    const px=w*.065,py=h*.895,pw=w*.87,ph=h*.075,r=Math.max(12,Math.round(w*.018));
+    ctx.beginPath();ctx.moveTo(px+r,py);ctx.lineTo(px+pw-r,py);
+    ctx.quadraticCurveTo(px+pw,py,px+pw,py+r);ctx.lineTo(px+pw,py+ph-r);
+    ctx.quadraticCurveTo(px+pw,py+ph,px+pw-r,py+ph);ctx.lineTo(px+r,py+ph);
+    ctx.quadraticCurveTo(px,py+ph,px,py+ph-r);ctx.lineTo(px,py+r);
+    ctx.quadraticCurveTo(px,py,px+r,py);ctx.closePath();
+    ctx.fillStyle="rgba(3,18,27,.94)";ctx.fill();
+    ctx.strokeStyle="#18d6c5";ctx.lineWidth=Math.max(2,w*.002);ctx.stroke();
+    ctx.fillStyle="#9feee8";ctx.font="600 "+Math.max(13,Math.round(w*.018))+"px Arial";
+    ctx.textBaseline="middle";ctx.textAlign="left";
+    ctx.fillText("LIFETIME REFERRAL REWARDS",px+w*.022,py+ph*.34);
+    ctx.fillStyle="#ffe27a";ctx.font="700 "+Math.max(19,Math.round(w*.029))+"px Arial";
+    ctx.textAlign="right";ctx.fillText(referralRewardText(),px+pw-w*.022,py+ph*.72);
+    ctx.textAlign="left";
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if(!blob)throw new Error("Could not prepare the referral banner.");
+    return new File([blob],"NAVAA-Referral.png",{type:"image/png"});
+  }
+
+  function referralShareMessage(url){
+    return "Join me on NAVAA! If your friend makes their first eligible stake, I may receive a 12% referral reward under the smart-contract rules. My lifetime referral rewards so far: "+referralRewardText()+". Explore NAVAA using my personal link: "+url;
+  }
+
   async function shareNative(){
-    const url=linkValue();
-    if(!url)return;
-    const message="Join me on NAVAA and use my referral link: "+url;
+    const url=linkValue();if(!url)return;
+    const message=referralShareMessage(url);
     if(typeof navigator.share==="function"){
-      try{await navigator.share({title:"Join NAVAA",text:message,url});setText("referLinkStatus","Referral link shared successfully.");}
-      catch(error){if(error?.name!=="AbortError")setText("referLinkStatus","Could not open the device share options.",true);}
+      try{
+        let file=null;
+        try{file=await createReferralShareFile();}catch(error){console.warn("NAVAA share image fallback:",error);}
+        if(file&&navigator.canShare?.({files:[file]})){
+          await navigator.share({files:[file],title:"NAVAA Referral Invitation",text:message});
+        }else{
+          await navigator.share({title:"NAVAA Referral Invitation",text:message,url});
+        }
+        setText("referLinkStatus",file?"Referral banner and invitation shared. Choose your sharing app.":"Referral invitation shared with your link.");
+      }catch(error){
+        if(error?.name!=="AbortError")setText("referLinkStatus",error?.message||"Could not open the device share options.");
+      }
     }else{
       await copyLink();
-      setText("referLinkStatus","Referral link copied. Choose an app to share it.");
+      setText("referLinkStatus","Referral link copied. This browser cannot attach the banner; use a phone's share menu to send the image.");
     }
     closeShareSheet();
   }
 
-  function shareToPlatform(platform){
+  async function shareToPlatform(platform){
     const url=linkValue();
     if(!url){setText("referLinkStatus",account?"Complete your first NAVAA stake to unlock your referral link.":"Connect your wallet first.");return;}
-    const message="Join me on NAVAA and use my referral link: "+url;
+    if(typeof navigator.share==="function"){await shareNative();return;}
+    const message=referralShareMessage(url);
     const encodedUrl=encodeURIComponent(url),encodedText=encodeURIComponent(message);
     const destinations={
       telegram:"https://t.me/share/url?url="+encodedUrl+"&text="+encodedText,
@@ -3482,9 +3546,8 @@ function bindWalletEvents() {
       facebook:"https://www.facebook.com/sharer/sharer.php?u="+encodedUrl
     };
     if(platform==="instagram"){
-      openShare("https://www.instagram.com/");
-      copyLink();
-      setText("referLinkStatus","Referral link copied. Paste it into your Instagram post, story or message.");
+      await copyLink();openShare("https://www.instagram.com/");
+      setText("referLinkStatus","Referral link copied. Add the banner image from your device, then paste the caption.");
       return;
     }
     if(destinations[platform])openShare(destinations[platform]);
