@@ -1716,7 +1716,7 @@ if (referralInput) {
       const header = createElement("div", "positions-asset-toggle positions-holding-toggle");
       const identity = createElement("span", "positions-asset-identity");
       const logo = createElement("img", "positions-asset-logo");
-      logo.src = "https://navaa-world.github.io/Navaa-official3/input-logo.png";
+      logo.src = "./input-logo.png";
       logo.alt = "NAVAA";
       logo.loading = "lazy";
       const name = createElement("span", "positions-asset-name");
