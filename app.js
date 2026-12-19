@@ -3077,6 +3077,7 @@ function bindWalletEvents() {
       }
     }catch(error){console.warn('Could not restore NAVAA referral cache:',error);}
   }
+  let referralShareFileCache=null;
   function renderDashboardEvents(stakes,withdrawals){
     // Count only completed referral stakes that actually generated a reward.
     const successfulReferrals=stakes.filter(x=>BigInt(x.parsed.args.referralReward||0)>0n);
@@ -3087,6 +3088,7 @@ function bindWalletEvents() {
     setText('referTotalCount',String(unique.size));
     setText('referWithdrawn',format(withdrawn)+' NAVAA');
     renderReferrals(successfulReferrals);renderHistory(successfulReferrals,withdrawals);
+    prepareReferralShareFile();
   }
 
   const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
@@ -3461,7 +3463,7 @@ function bindWalletEvents() {
     return value==="—"||!value?"0 NAVAA":value;
   }
 
-  async function createReferralShareFile(){
+  async function createReferralShareFile(rewardLabel=referralRewardText()){
     const image=new Image();
     image.src="./navaa-referral-share.webp";
     await new Promise((resolve,reject)=>{
@@ -3499,35 +3501,44 @@ function bindWalletEvents() {
     ctx.textBaseline="middle";ctx.textAlign="left";
     ctx.fillText("LIFETIME REFERRAL REWARDS",px+w*.022,py+ph*.34);
     ctx.fillStyle="#ffe27a";ctx.font="700 "+Math.max(19,Math.round(w*.029))+"px Arial";
-    ctx.textAlign="right";ctx.fillText(referralRewardText(),px+pw-w*.022,py+ph*.72);
+    ctx.textAlign="right";ctx.fillText(rewardLabel,px+pw-w*.022,py+ph*.72);
     ctx.textAlign="left";
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
     if(!blob)throw new Error("Could not prepare the referral banner.");
     return new File([blob],"NAVAA-Referral.png",{type:"image/png"});
   }
 
+  function prepareReferralShareFile(){
+    const rewardSnapshot=referralRewardText();
+    createReferralShareFile(rewardSnapshot).then(file=>{
+      if(rewardSnapshot===referralRewardText())referralShareFileCache=file;
+    }).catch(error=>console.warn("NAVAA referral banner preparation:",error));
+  }
+
   function referralShareMessage(url){
     return "Join me on NAVAA! If your friend makes their first eligible stake, I may receive a 12% referral reward under the smart-contract rules. My lifetime referral rewards so far: "+referralRewardText()+". Explore NAVAA using my personal link: "+url;
   }
 
-  async function shareNative(){
+  function shareNative(){
     const url=linkValue();if(!url)return;
     const message=referralShareMessage(url);
     if(typeof navigator.share==="function"){
       try{
-        let file=null;
-        try{file=await createReferralShareFile();}catch(error){console.warn("NAVAA share image fallback:",error);}
-        if(file&&navigator.canShare?.({files:[file]})){
-          await navigator.share({files:[file],title:"NAVAA Referral Invitation",text:message});
-        }else{
-          await navigator.share({title:"NAVAA Referral Invitation",text:message,url});
-        }
-        setText("referLinkStatus",file?"Referral banner and invitation shared. Choose your sharing app.":"Referral invitation shared with your link.");
+        const file=referralShareFileCache;
+        const options=file&&navigator.canShare?.({files:[file]})
+          ?{files:[file],title:"NAVAA Referral Invitation",text:message}
+          :{title:"NAVAA Referral Invitation",text:message,url};
+        // Invoke Web Share immediately in the click gesture; image is prepared in advance.
+        navigator.share(options).then(()=>{
+          setText("referLinkStatus",file?"Referral banner and invitation shared. Choose your sharing app.":"Referral invitation shared with your link.");
+        }).catch(error=>{
+          if(error?.name!=="AbortError")setText("referLinkStatus",error?.message||"Could not open the device share options.");
+        });
       }catch(error){
-        if(error?.name!=="AbortError")setText("referLinkStatus",error?.message||"Could not open the device share options.");
+        setText("referLinkStatus",error?.message||"Could not open the device share options.");
       }
     }else{
-      await copyLink();
+      copyLink();
       setText("referLinkStatus","Referral link copied. This browser cannot attach the banner; use a phone's share menu to send the image.");
     }
     closeShareSheet();
