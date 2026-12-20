@@ -1080,6 +1080,41 @@ button:focus-visible {
   cursor: not-allowed;
 }
 
+.earn-page .earn-referral-field input.is-invalid {
+  border-color: #f6465d;
+  box-shadow: 0 0 0 2px rgba(246,70,93,.10);
+}
+
+.earn-page .earn-referral-field input.is-valid {
+  border-color: #0ecb81;
+  box-shadow: 0 0 0 2px rgba(14,203,129,.09);
+}
+
+.earn-page .earn-referral-field input.is-locked {
+  border-color: var(--ec-border);
+}
+
+.earn-page .earn-referral-field .earn-referral-status {
+  display: block;
+  min-height: 16px;
+  margin-top: 7px;
+  color: var(--ec-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.earn-page .earn-referral-field .earn-referral-status.is-invalid {
+  color: #f6465d;
+}
+
+.earn-page .earn-referral-field .earn-referral-status.is-valid {
+  color: #0ecb81;
+}
+
+.earn-page .earn-referral-field .earn-referral-status.is-locked {
+  color: var(--ec-muted);
+}
+
 .earn-page .earn-referral-field small {
   display: block;
   margin-top: 8px;
