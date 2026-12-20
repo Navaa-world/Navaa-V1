@@ -6635,3 +6635,30 @@ body.earn-modal-open { overflow: hidden; }
 .refer-share-sheet-preview-copy strong{color:var(--text);font-size:12px;font-weight:700}
 .refer-share-sheet-preview-copy span{color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:420px){.refer-share-sheet-banner{width:72px;height:72px;flex-basis:72px}.refer-share-sheet-preview{gap:9px;padding:8px}}
+
+
+/* NAVAA EXCHANGE — confirmed transaction and approval popups */
+.ex-success-modal[hidden]{display:none}
+.ex-success-modal{position:fixed;inset:0;z-index:10090;display:grid;place-items:center;padding:18px;background:rgba(2,8,20,.76);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);animation:exSuccessFade .2s ease both}
+.ex-success-dialog{position:relative;width:min(100%,420px);max-height:min(90dvh,680px);overflow:auto;padding:clamp(25px,5vw,34px);border:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));border-radius:23px;background:linear-gradient(150deg,color-mix(in srgb,var(--surface) 92%,var(--accent) 8%),var(--surface) 58%);color:var(--text);text-align:center;box-shadow:0 25px 90px rgba(0,0,0,.42),0 0 42px color-mix(in srgb,var(--accent) 17%,transparent);animation:exSuccessRise .24s cubic-bezier(.2,.8,.2,1) both}
+.ex-success-x{position:absolute;top:11px;right:13px;width:35px;height:35px;border:1px solid var(--line);border-radius:50%;background:var(--surface2);color:var(--muted);font-size:23px;line-height:1;cursor:pointer}
+.ex-success-orbit{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 18px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50%;background:color-mix(in srgb,var(--accent) 13%,var(--surface));box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 5%,transparent),0 0 32px color-mix(in srgb,var(--accent) 26%,transparent)}
+.ex-success-orbit svg{width:43px;height:43px;fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 55%,transparent))}
+.ex-success-kicker{margin:0 0 8px;color:var(--accent);font-size:9px;font-weight:800;letter-spacing:1.8px}
+.ex-success-dialog h2{margin:0;color:var(--text);font-size:clamp(21px,5vw,25px);font-weight:760;letter-spacing:-.45px}
+.ex-success-message{max-width:320px;margin:10px auto 20px;color:var(--muted);font-size:12px;line-height:1.65}
+.ex-success-summary{display:grid;gap:0;padding:2px 14px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,var(--surface2) 88%,transparent);text-align:left}
+.ex-success-summary>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0}
+.ex-success-summary>div+div{border-top:1px solid var(--line)}
+.ex-success-summary span{color:var(--muted);font-size:11px}
+.ex-success-summary strong{color:var(--text);font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.ex-success-tx{display:inline-block;margin:16px 0 0;color:var(--accent);font-size:11px;font-weight:750;text-decoration:none}
+.ex-success-tx[hidden]{display:none}
+.ex-success-done{width:100%;min-height:48px;margin-top:20px;border:0;border-radius:11px;background:linear-gradient(105deg,#18d6c5,#37a8e8);color:#061b20;font:750 13px 'BinancePlex',sans-serif;box-shadow:0 6px 24px rgba(24,214,197,.18);cursor:pointer}
+.ex-success-done:focus-visible,.ex-success-x:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 48%,transparent);outline-offset:3px}
+body.ex-success-open{overflow:hidden}
+[data-theme="light"] .ex-success-dialog{background:linear-gradient(150deg,#fff,#f3fbfc 78%);box-shadow:0 25px 75px rgba(20,45,70,.2),0 0 35px rgba(24,180,170,.12)}
+@keyframes exSuccessFade{from{opacity:0}to{opacity:1}}
+@keyframes exSuccessRise{from{opacity:0;transform:translateY(13px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:420px){.ex-success-modal{padding:13px}.ex-success-dialog{padding:26px 18px 19px;border-radius:19px}.ex-success-orbit{width:66px;height:66px}}
+@media(prefers-reduced-motion:reduce){.ex-success-modal,.ex-success-dialog{animation:none}}
