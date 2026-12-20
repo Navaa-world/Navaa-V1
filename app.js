@@ -1745,7 +1745,7 @@ pausedState = isPaused === true;
     renderMyHoldingStatus(holdings);
     if (!account || !holdings.length) return;
     updatePositionsAssetLiveValues();
-    positionsAssetLiveTimer = window.setInterval(updatePositionsAssetLiveValues, 1000);
+    positionsAssetLiveTimer = window.setInterval(updatePositionsAssetLiveValues, 5000);
   }
 
   function renderMyHoldingStatus(holdings) {
@@ -3717,8 +3717,8 @@ function bindWalletEvents() {
     }
     if(refreshTimer)clearInterval(refreshTimer);
     refreshTimer=setInterval(()=>{
-      if(account&&!busy&&$("pageRefer")?.classList.contains("active")&&Date.now()-lastRefreshAt>25000)refresh();
-    },5000);
+      if(account&&!busy&&document.visibilityState==="visible"&&$("pageRefer")?.classList.contains("active")&&Date.now()-lastRefreshAt>25000)refresh();
+    },15000);
   }
 
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
