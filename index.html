@@ -892,6 +892,23 @@
           <p class="legal-footnote">Last updated: 19 December 2026 · This information is a general project disclosure, not a substitute for legal advice. Use of the interface remains subject to applicable law.</p>
         </div>
       </section>
+      <div class="ex-success-modal" id="exSuccessModal" hidden role="dialog" aria-modal="true" aria-labelledby="exSuccessTitle">
+        <div class="ex-success-backdrop" data-ex-success-close></div>
+        <section class="ex-success-dialog" role="document">
+          <button class="ex-success-x" type="button" data-ex-success-close aria-label="Close">×</button>
+          <div class="ex-success-orbit" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m12 25 8 8 17-19"/></svg></div>
+          <p class="ex-success-kicker" id="exSuccessKicker">NAVAA EXCHANGE</p>
+          <h2 id="exSuccessTitle">Transaction successful</h2>
+          <p class="ex-success-message" id="exSuccessMessage">Your transaction has been confirmed on Polygon.</p>
+          <div class="ex-success-summary">
+            <div><span id="exSuccessInputLabel">You paid</span><strong id="exSuccessInput">—</strong></div>
+            <div><span id="exSuccessOutputLabel">You received</span><strong id="exSuccessOutput">—</strong></div>
+          </div>
+          <a class="ex-success-tx" id="exSuccessTx" href="#" target="_blank" rel="noopener noreferrer" hidden>View transaction on PolygonScan ↗</a>
+          <button class="ex-success-done" id="exSuccessDone" type="button">Done</button>
+        </section>
+      </div>
+
       <!-- GLOBAL BOTTOM NAVIGATION -->
       <nav class="bottom-nav" aria-label="Main navigation">
         <button class="bottom-nav-item active" type="button" data-page-target="dashboard" aria-label="Dashboard">
