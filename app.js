@@ -730,6 +730,52 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
     el.style.color = error ? "#f6465d" : "";
   }
 
+  function updateReferralAddressStatus() {
+    const input = $("earnReferrer");
+    const hint = $("earnReferrerHint");
+    if (!input || !hint) return;
+
+    input.classList.remove("is-invalid", "is-valid", "is-locked");
+    const show = (message, state = "") => {
+      hint.textContent = message;
+      hint.className = "earn-referral-status" + (state ? " is-" + state : "");
+      if (state === "invalid") input.classList.add("is-invalid");
+      if (state === "valid") input.classList.add("is-valid");
+      if (state === "locked") input.classList.add("is-locked");
+    };
+
+    if (canGenerateReferralLink || input.disabled) {
+      show("Your first stake is already recorded. A referral address is not required.", "locked");
+      return;
+    }
+
+    if (allowanceRaw > 0n) {
+      input.readOnly = true;
+      show("Referral address locked after token approval. It cannot be edited before staking.", "locked");
+      return;
+    }
+
+    if (input.readOnly && getReferralFromUrl()) {
+      show("Referral address from your invitation link is locked.", "locked");
+      return;
+    }
+
+    const value = input.value.trim();
+    if (!value) {
+      show("Enter a Polygon wallet address for your first stake.");
+      return;
+    }
+    if (!ethers.isAddress(value)) {
+      show("Invalid wallet address. Check the address and try again.", "invalid");
+      return;
+    }
+    if (account && ethers.getAddress(value).toLowerCase() === account.toLowerCase()) {
+      show("You cannot use your own wallet address as the referrer.", "invalid");
+      return;
+    }
+    show("Address format looks valid. Please verify it belongs to your intended referrer.", "valid");
+  }
+
   function showEarnSuccessModal(type, amount, txHash) {
     const modal = $("earnSuccessModal");
     if (!modal) return;
@@ -1314,35 +1360,36 @@ pausedState = isPaused === true;
 
        const referralInput = $("earnReferrer");
 
-if (referralInput) {
-  if (alreadyStaked === true) {
-    referralInput.value = "";
-    referralInput.placeholder = "Not required for subsequent stakes";
-    referralInput.disabled = true;
-    referralInput.readOnly = true;
-  } else {
-    referralInput.disabled = false;
-    referralInput.placeholder = "Enter referrer's wallet address";
+    if (referralInput) {
+      if (alreadyStaked === true) {
+        referralInput.value = "";
+        referralInput.placeholder = "Not required for subsequent stakes";
+        referralInput.disabled = true;
+        referralInput.readOnly = true;
+      } else {
+        referralInput.disabled = false;
+        referralInput.placeholder = "Enter referrer's wallet address";
 
-    const incomingReferral = getReferralFromUrl();
-    const validIncomingReferral =
-      incomingReferral &&
-      incomingReferral.toLowerCase() !== account.toLowerCase();
+        const incomingReferral = getReferralFromUrl();
+        const validIncomingReferral =
+          incomingReferral &&
+          incomingReferral.toLowerCase() !== account.toLowerCase();
 
-    if (validIncomingReferral) {
-      referralInput.value = incomingReferral;
-      referralInput.readOnly = true;
-    } else {
-      referralInput.readOnly = false;
-      if (!referralInput.value.trim() && rootReferrer && ethers.isAddress(rootReferrer)) {
-        const ownerReferral = ethers.getAddress(rootReferrer);
-        if (ownerReferral.toLowerCase() !== account.toLowerCase()) {
-          referralInput.value = ownerReferral;
+        if (validIncomingReferral) {
+          referralInput.value = incomingReferral;
+          referralInput.readOnly = true;
+        } else {
+          if (!referralInput.value.trim() && rootReferrer && ethers.isAddress(rootReferrer)) {
+            const ownerReferral = ethers.getAddress(rootReferrer);
+            if (ownerReferral.toLowerCase() !== account.toLowerCase()) {
+              referralInput.value = ownerReferral;
+            }
+          }
+          referralInput.readOnly = allowanceRaw > 0n;
         }
       }
+      updateReferralAddressStatus();
     }
-  }
-}
 
 
        
@@ -2113,6 +2160,20 @@ if (referralInput) {
         throw new Error("Amount exceeds your available stake capacity.");
       }
 
+      if (!canGenerateReferralLink) {
+        const incomingReferral = getReferralFromUrl();
+        const lockedIncomingReferral =
+          incomingReferral &&
+          incomingReferral.toLowerCase() !== account.toLowerCase()
+            ? incomingReferral
+            : "";
+        const referralValue = lockedIncomingReferral || $("earnReferrer")?.value?.trim();
+        if (!referralValue || !ethers.isAddress(referralValue) ||
+            ethers.getAddress(referralValue).toLowerCase() === account.toLowerCase()) {
+          throw new Error("Enter a valid referral wallet address before approving NAVAA.");
+        }
+      }
+
       setBusy(true);
       setStatus("Please confirm NAVAA approval in your wallet...");
 
@@ -2824,6 +2885,12 @@ if (referralInput) {
         updateStakeButtons();
       });
       updateEstimatedDailyReward();
+    }
+
+    const referralInput = $("earnReferrer");
+    if (referralInput) {
+      referralInput.addEventListener("input", updateReferralAddressStatus);
+      updateReferralAddressStatus();
     }
 
     const rulesToggle = $("earnRulesToggle");
