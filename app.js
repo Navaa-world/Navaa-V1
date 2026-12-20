@@ -97,6 +97,7 @@
         </svg>`;
 
         let walletAddress = null;
+        let firstStakeStatus = false;
 
         function shortAddress(address) {
           return address;
@@ -369,6 +370,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
 
         function showPage(pageName, fromHistory = false) {
           const validPages = [
+            'welcome',
             'dashboard',
             'earn',
             'refer',
@@ -381,6 +383,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           ];
 
           if (!validPages.includes(pageName)) return;
+          if (firstStakeStatus !== true && !['welcome','earn','help','legal'].includes(pageName)) pageName = 'welcome';
 
           const currentPage = document.querySelector('.app-page.active')?.id
             ?.replace('page', '').toLowerCase();
@@ -422,6 +425,42 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           }));
         }
 
+        window.addEventListener('navaa:staking-access', event => {
+          const hasStaked = event.detail?.hasStaked;
+          if (typeof hasStaked !== 'boolean') return;
+          firstStakeStatus = hasStaked;
+          document.body.classList.toggle('navaa-first-stake-required', !hasStaked);
+          const status = $('welcomeWalletStatus');
+          if (status) status.textContent = hasStaked
+            ? 'First stake detected on Polygon. NAVAA app access is unlocked.'
+            : walletAddress
+              ? 'Wallet connected. Review the terms and open staking when you are ready.'
+              : 'Connect a Polygon wallet to check your access.';
+          const currentPage = document.querySelector('.app-page.active')?.id?.replace('page','').toLowerCase();
+          if (hasStaked && currentPage === 'welcome') showPage('dashboard');
+          else if (!hasStaked && currentPage && !['welcome','earn','help','legal'].includes(currentPage)) showPage('welcome');
+        });
+        $('welcomeStakeBtn')?.addEventListener('click', async () => {
+          const status = $('welcomeWalletStatus');
+          if (!walletAddress) {
+            if (!window.ethereum) {
+              if (status) status.textContent = 'Open NAVAA inside MetaMask, Trust Wallet or SafePal to connect a Polygon wallet.';
+              return;
+            }
+            if (status) status.textContent = 'Waiting for wallet connection...';
+            connectBtn?.click();
+            for (let attempt = 0; attempt < 40 && !walletAddress; attempt++) {
+              await new Promise(resolve => setTimeout(resolve, 250));
+            }
+            if (!walletAddress) {
+              if (status) status.textContent = 'Wallet not connected. Please try again.';
+              return;
+            }
+          }
+          showPage('earn');
+        });
+        $('welcomeLegalBtn')?.addEventListener('click', () => showPage('legal'));
+        $('welcomeRiskLink')?.addEventListener('click', () => showPage('legal'));
         document.getElementById('legalPageLink')?.addEventListener('click', () => showPage('legal'));
         document.getElementById('legalBackBtn')?.addEventListener('click', () => {
           if (history.state?.navaaPage) history.back();
@@ -429,14 +468,14 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
         });
 
         // Keep mobile browser Back navigation in sync with the visible app page.
-        history.replaceState({ navaaPage: 'dashboard' }, '', location.href);
+        history.replaceState({ navaaPage: 'welcome' }, '', location.href);
         window.addEventListener('popstate', event => {
           // Only switch pages when the history entry represents a different
           // NAVAA page. This preserves the current All Positions scroll spot.
           const pageName = event.state?.navaaPage;
           const currentPage = document.querySelector('.app-page.active')?.id
             ?.replace('page', '').toLowerCase();
-          if (pageName && ['dashboard','earn','refer','exchange','positions','history','transfer','help','legal'].includes(pageName)
+          if (pageName && ['welcome','dashboard','earn','refer','exchange','positions','history','transfer','help','legal'].includes(pageName)
               && pageName !== currentPage) {
             showPage(pageName, true);
           }
@@ -1223,6 +1262,7 @@ function getReferralLink() {
       const referralAmount = getValue(5);
       const capacity = getValue(6);
       const alreadyStaked = getValue(7);
+      if (typeof alreadyStaked === 'boolean') window.dispatchEvent(new CustomEvent('navaa:staking-access', { detail: { hasStaked: alreadyStaked } }));
       const nextClaim = getValue(8);
       const isPaused = getValue(9);
        const allowance = getValue(10);
@@ -2936,6 +2976,7 @@ function bindWalletEvents() {
         token = null;
         staking = null;
         resetDashboard();
+        window.dispatchEvent(new CustomEvent('navaa:staking-access', { detail: { hasStaked: false } }));
         setStatus("Connect your wallet to start staking.");
       }
     } catch (error) {
@@ -2971,6 +3012,7 @@ function bindWalletEvents() {
         await refreshDashboard();
         await loadHistory();
       } else {
+        window.dispatchEvent(new CustomEvent('navaa:staking-access', { detail: { hasStaked: false } }));
         setStatus("Connect your wallet to start staking.");
       }
 
