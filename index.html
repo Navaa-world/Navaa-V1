@@ -22,9 +22,9 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
   
 <!-- 01. STYLES: consolidated responsive stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=88">
+  <link rel="stylesheet" href="./styles.css?v=89">
   </head>
-  <body>
+  <body class="navaa-first-stake-required">
     <main>
       <!-- 02. MAIN APPLICATION SHELL -->
 
@@ -70,11 +70,47 @@
       </div>
     </header>
     <!--==================== END Header Navbar Part - 1 ================--->
+      <!-- NAVAA FIRST-VISIT WELCOME / STAKING ACCESS GATE -->
+      <section class="app-page active" id="pageWelcome">
+        <div class="welcome-page">
+          <section class="welcome-hero">
+            <div class="welcome-orbit welcome-orbit-one" aria-hidden="true"></div>
+            <div class="welcome-orbit welcome-orbit-two" aria-hidden="true"></div>
+            <div class="welcome-brand-chip"><img src="./input-logo.png" alt="" width="25" height="25"><span>NAVAA ECOSYSTEM</span></div>
+            <p class="welcome-eyebrow">WELCOME TO NAVAA</p>
+            <h1>Explore. Connect.<br><span>Grow with NAVAA.</span></h1>
+            <p class="welcome-intro">Discover the NAVAA ecosystem on Polygon. Review the staking rules and risks, connect your wallet, and decide whether staking is right for you.</p>
+            <div class="welcome-actions">
+              <button class="welcome-primary-btn" id="welcomeStakeBtn" type="button">Connect Wallet & Continue <span aria-hidden="true">→</span></button>
+              <button class="welcome-secondary-btn" id="welcomeLegalBtn" type="button">Review terms & risks</button>
+            </div>
+            <p class="welcome-wallet-status" id="welcomeWalletStatus" role="status" aria-live="polite">Connect a Polygon wallet to check your access.</p>
+            <div class="welcome-network-note"><span></span> Polygon Mainnet · NAVAA</div>
+          </section>
+          <section class="welcome-details" aria-labelledby="welcomeDetailsTitle">
+            <div class="welcome-section-heading"><span>BEFORE YOU PARTICIPATE</span><h2 id="welcomeDetailsTitle">Understand the staking terms</h2><p>Review these contract settings carefully before confirming any transaction.</p></div>
+            <div class="welcome-metrics">
+              <article class="welcome-metric"><span class="welcome-metric-icon">◇</span><small>Minimum stake</small><strong>1,000 NAVAA</strong></article>
+              <article class="welcome-metric"><span class="welcome-metric-icon">◷</span><small>Principal lock</small><strong>1,825 days</strong></article>
+              <article class="welcome-metric"><span class="welcome-metric-icon">↗</span><small>Configured reward rate</small><strong>0.07% daily</strong><em>25.55% simple annualised · not compounded</em></article>
+              <article class="welcome-metric"><span class="welcome-metric-icon">⌁</span><small>Reward claim cooldown</small><strong>30 days</strong></article>
+            </div>
+            <div class="welcome-disclosure">
+              <strong>Important information</strong>
+              <p>Rewards are not guaranteed and depend on the smart contract, eligibility, available reserves and contract conditions. A 0.5% contract fee applies to withdrawals. Your principal is locked for the stated term.</p>
+              <p>Your first stake requires a valid referrer address. If you opened a referral link, its address can be applied automatically; otherwise, enter a valid referrer on the staking screen.</p>
+              <p>Digital assets and smart contracts carry risk, including possible loss of value or funds. No independent security audit has been confirmed. Read the <button type="button" id="welcomeRiskLink">full risk and legal disclosures</button> before proceeding.</p>
+            </div>
+            <div class="welcome-access-note"><span>01</span><p>After your first successful on-chain stake is detected, your NAVAA dashboard and other app sections will unlock for that wallet. You can review the terms without connecting or staking.</p></div>
+          </section>
+        </div>
+      </section>
+
       <!--==========================================
                    NAVAA HOME Dashboard PAGE
       ========================================-->
       <!-- 04. HOME PAGE -->
-      <section class="app-page active" id="pageDashboard">
+      <section class="app-page" id="pageDashboard">
       <section class="balance-card" id="navaaBalanceCard">
         <div class="balance-info">
           <div class="balance-heading">
@@ -923,7 +959,7 @@
     ===============================================--->
     <!-- Application logic moved to app.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="app.js?v=76"></script>
+  <script src="app.js?v=77"></script>
   <script src="exchange.js?v=3"></script>
 </body>
 </html>
