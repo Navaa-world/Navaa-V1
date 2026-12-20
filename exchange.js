@@ -59,6 +59,46 @@
   let quoteRequestId = 0;
   let lastRefresh = 0;
 
+  let exchangeSuccessReturnFocus = null;
+
+  function showExchangeSuccess(kind, inputAmount, outputAmount, txHash) {
+    const modal = $("exSuccessModal");
+    if (!modal) return;
+    const isApproval = kind === "approval";
+    const isBuy = kind === "buy";
+    $("exSuccessKicker").textContent = isApproval ? "TOKEN APPROVAL CONFIRMED" : "NAVAA EXCHANGE";
+    $("exSuccessTitle").textContent = isApproval ? "Approval successful" : (isBuy ? "Buy successful" : "Sell successful");
+    $("exSuccessMessage").textContent = isApproval
+      ? "NAVAA spending approval is confirmed on Polygon. Your tokens are ready for the next step."
+      : (isBuy ? "Your NAVAA purchase has been confirmed on Polygon Mainnet." : "Your NAVAA sale has been confirmed and the POL payout has been processed.");
+    $("exSuccessInputLabel").textContent = isApproval ? "Approved allowance" : (isBuy ? "You paid" : "You sold");
+    $("exSuccessOutputLabel").textContent = isApproval ? "Next step" : (isBuy ? "You received" : "You received");
+    $("exSuccessInput").textContent = isApproval ? inputAmount + " NAVAA" : inputAmount;
+    $("exSuccessOutput").textContent = isApproval ? "Sell NAVAA" : outputAmount;
+    const link = $("exSuccessTx");
+    if (txHash) {
+      link.href = "https://polygonscan.com/tx/" + txHash;
+      link.hidden = false;
+    } else {
+      link.removeAttribute("href");
+      link.hidden = true;
+    }
+    $("exSuccessDone").textContent = isApproval ? "Continue to Sell" : "Done";
+    $("exSuccessDone").dataset.next = isApproval ? "sell" : "";
+    exchangeSuccessReturnFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add("ex-success-open");
+    $("exSuccessDone").focus();
+  }
+
+  function closeExchangeSuccess() {
+    const modal = $("exSuccessModal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("ex-success-open");
+    if (exchangeSuccessReturnFocus && typeof exchangeSuccessReturnFocus.focus === "function") exchangeSuccessReturnFocus.focus();
+  }
+
   function setStatus(message, kind = "info") {
     const node = $("exStatus");
     if (!node) return;
@@ -454,6 +494,7 @@
           allowance = await tokenWrite.allowance(account, EXCHANGE_ADDRESS);
           updateTradeButton();
           setStatus("NAVAA approval confirmed. Press Sell NAVAA to complete your trade.", "success");
+          showExchangeSuccess("approval", formatAmount(raw), "", approvalTx.hash);
           return;
         }
       }
@@ -473,6 +514,10 @@
       const receipt = await tx.wait();
       if (!receipt || receipt.status !== 1) throw new Error("The exchange transaction did not complete successfully.");
       setStatus("Trade confirmed successfully on Polygon Mainnet.", "success");
+      const completedMode = mode;
+      const paidAmount = formatAmount(raw) + (completedMode === "buy" ? " POL" : " NAVAA");
+      const receivedAmount = formatAmount(currentQuote.output) + (completedMode === "buy" ? " NAVAA" : " POL");
+      showExchangeSuccess(completedMode, paidAmount, receivedAmount, tx.hash);
       $("exAmount").value = "";
       currentQuote = null;
       refreshAfterTrade = true;
@@ -503,6 +548,19 @@
   }
 
   function bindEvents() {
+    document.querySelectorAll("[data-ex-success-close]").forEach(node => node.addEventListener("click", closeExchangeSuccess));
+    $("exSuccessDone")?.addEventListener("click", () => {
+      const next = $("exSuccessDone").dataset.next;
+      closeExchangeSuccess();
+      if (next === "sell") {
+        mode = "sell";
+        updateModeUI();
+        updateTradeButton();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !$("exSuccessModal")?.hidden) closeExchangeSuccess();
+    });
     $("exSwapDirectionBtn")?.addEventListener("click", () => {
       mode = mode === "buy" ? "sell" : "buy";
       updateModeUI();
