@@ -6742,3 +6742,11 @@ body.navaa-home-active main{padding-bottom:0!important}
 }
 @media(max-width:420px){.home-hero{padding:18px 15px 25px}.home-coin-stage{width:78vw}.home-hero-art{padding-bottom:25px}}
 @media(prefers-reduced-motion:reduce){.home-coin{animation:none;transform:rotateY(-18deg) rotateX(-7deg)}}
+
+
+/* NAVAA hero: supplied transparent 3D coin render */
+.home-coin-render{display:block;width:min(40vw,490px);height:auto;object-fit:contain;filter:drop-shadow(0 28px 42px rgba(0,0,0,.48));animation:homeCoinFloat 5s ease-in-out infinite;transform-origin:50% 55%}
+@keyframes homeCoinFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media(max-width:760px){.home-coin-render{width:min(76vw,390px)}}
+@media(max-width:420px){.home-coin-render{width:78vw}}
+@media(prefers-reduced-motion:reduce){.home-coin-render{animation:none}}
