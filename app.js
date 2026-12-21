@@ -370,7 +370,6 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
         function showPage(pageName, fromHistory = false) {
           const validPages = [
 
-            'home',
             'dashboard',
             'earn',
             'refer',
@@ -402,7 +401,6 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           if (targetPage) {
             targetPage.classList.add('active');
           }
-          document.body.classList.toggle('navaa-home-active', pageName === 'home');
 
           bottomNavItems.forEach(button => {
             const isActive = button.dataset.pageTarget === pageName;
@@ -433,7 +431,6 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
 
         // Keep mobile browser Back navigation in sync with the visible app page.
         const initialPage = document.querySelector('.app-page.active')?.id?.replace('page', '').toLowerCase() || 'dashboard';
-        document.body.classList.toggle('navaa-home-active', initialPage === 'home');
         history.replaceState({ navaaPage: initialPage }, '', location.href);
         window.addEventListener('popstate', event => {
           // Only switch pages when the history entry represents a different
@@ -441,7 +438,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           const pageName = event.state?.navaaPage;
           const currentPage = document.querySelector('.app-page.active')?.id
             ?.replace('page', '').toLowerCase();
-          if (pageName && ['home','dashboard','earn','refer','exchange','positions','history','transfer','help','legal'].includes(pageName)
+          if (pageName && ['dashboard','earn','refer','exchange','positions','history','transfer','help','legal'].includes(pageName)
               && pageName !== currentPage) {
             showPage(pageName, true);
           }
@@ -604,7 +601,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
         
         /*=========== Logo always opens Dashboard ==============*/
         document.getElementById('homeLogoBtn').addEventListener('click', () => {
-          showPage(document.getElementById('pageHome') ? 'home' : 'dashboard');
+          showPage('dashboard');
         });
 
 
