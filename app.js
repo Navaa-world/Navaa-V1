@@ -402,6 +402,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
           if (targetPage) {
             targetPage.classList.add('active');
           }
+          document.body.classList.toggle('navaa-home-active', pageName === 'home');
 
           bottomNavItems.forEach(button => {
             const isActive = button.dataset.pageTarget === pageName;
@@ -432,6 +433,7 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
 
         // Keep mobile browser Back navigation in sync with the visible app page.
         const initialPage = document.querySelector('.app-page.active')?.id?.replace('page', '').toLowerCase() || 'dashboard';
+        document.body.classList.toggle('navaa-home-active', initialPage === 'home');
         history.replaceState({ navaaPage: initialPage }, '', location.href);
         window.addEventListener('popstate', event => {
           // Only switch pages when the history entry represents a different
