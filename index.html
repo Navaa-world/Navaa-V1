@@ -22,7 +22,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
   
 <!-- 01. STYLES: consolidated responsive stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=92">
+  <link rel="stylesheet" href="./styles.css?v=93">
   </head>
   <body>
     <main>
@@ -74,7 +74,55 @@
                    NAVAA HOME Dashboard PAGE
       ========================================-->
       <!-- 04. HOME PAGE -->
-      <section class="app-page active" id="pageDashboard">
+      <!-- NAVAA PUBLIC HOME / LANDING PAGE -->
+      <section class="app-page active" id="pageHome" aria-labelledby="homeHeroTitle">
+        <div class="home-page">
+          <section class="home-hero">
+            <div class="home-hero-copy">
+              <span class="home-eyebrow"><i></i> THE NAVAA ECOSYSTEM</span>
+              <h1 id="homeHeroTitle">Explore a new dimension of <em>digital utility.</em></h1>
+              <p class="home-hero-lead">Discover NAVAA on Polygon — a fixed-supply digital token with dedicated exchange, staking and referral functionality.</p>
+              <div class="home-hero-actions">
+                <button class="home-primary-cta" type="button" data-dashboard-page="dashboard">Explore NAVAA <span>↗</span></button>
+                <button class="home-secondary-cta" type="button" data-dashboard-page="exchange">Open Exchange</button>
+              </div>
+              <div class="home-contract-note"><span class="home-live-dot"></span> Polygon Mainnet <span class="home-note-separator">·</span> ERC-20 token</div>
+            </div>
+            <div class="home-hero-art" aria-label="NAVAA brand artwork">
+              <div class="home-art-orbit home-art-orbit-one"></div>
+              <div class="home-art-orbit home-art-orbit-two"></div>
+              <div class="home-art-glow"></div>
+              <img src="./navaa-logo.png" alt="NAVAA logo" class="home-hero-logo" width="240" height="240">
+              <span class="home-art-caption">NAVAA / POLYGON</span>
+            </div>
+            <div class="home-hero-index">01 <span>—</span> DIGITAL ECOSYSTEM</div>
+          </section>
+
+          <section class="home-stats" aria-label="NAVAA token facts">
+            <article><span>NETWORK</span><strong>Polygon</strong><small>Polygon Mainnet</small></article>
+            <article><span>TOKEN SUPPLY</span><strong>1B NAVAA</strong><small>Fixed supply</small></article>
+            <article><span>TOKEN STANDARD</span><strong>ERC-20</strong><small>18 decimals</small></article>
+            <article><span>CONTRACT</span><a href="https://polygonscan.com/token/0x82dba663278ADF0c398c1795a31760c7a76CA932" target="_blank" rel="noopener noreferrer">View on PolygonScan ↗</a><small>On-chain information</small></article>
+          </section>
+
+          <section class="home-section home-ecosystem">
+            <div class="home-section-heading"><span>01 / ECOSYSTEM</span><h2>One ecosystem. Multiple ways to participate.</h2><p>Explore the available NAVAA features and review their rules before interacting.</p></div>
+            <div class="home-feature-grid">
+              <article class="home-feature-card"><span class="home-feature-number">01</span><div class="home-feature-icon">⇄</div><h3>NAVAA Exchange</h3><p>Convert between POL and NAVAA through the project's fixed-rate Polygon smart contract. Rates and available reserves can change.</p><button type="button" data-dashboard-page="exchange">Explore Exchange <b>↗</b></button></article>
+              <article class="home-feature-card"><span class="home-feature-number">02</span><div class="home-feature-icon">◈</div><h3>Earn &amp; Staking</h3><p>Review the staking plan, long lock period, reward rules, claim conditions and contract risks before deciding.</p><button type="button" data-dashboard-page="earn">View Earn details <b>↗</b></button></article>
+              <article class="home-feature-card"><span class="home-feature-number">03</span><div class="home-feature-icon">⌘</div><h3>Referral Community</h3><p>Explore referral functionality and its eligibility conditions, which are governed by the staking contract.</p><button type="button" data-dashboard-page="refer">Explore Referrals <b>↗</b></button></article>
+            </div>
+          </section>
+
+          <section class="home-transparency">
+            <div><span class="home-section-kicker">02 / TRANSPARENCY FIRST</span><h2>Know the details before you participate.</h2><p>Check token information, contract activity, fees, lock periods and risks directly. Digital assets involve risk; no return or market value is guaranteed.</p></div>
+            <div class="home-transparency-actions"><a href="https://polygonscan.com/token/0x82dba663278ADF0c398c1795a31760c7a76CA932" target="_blank" rel="noopener noreferrer">Token contract <span>↗</span></a><button type="button" data-dashboard-page="legal">Terms &amp; risk disclosures <span>↗</span></button><button type="button" data-dashboard-page="help">Contact support <span>↗</span></button></div>
+          </section>
+          <footer class="home-footer"><img src="./navaa-logo.png" alt="" width="28" height="28"><span>© NAVAA · Built on Polygon</span><span>Explore. Connect. Grow.</span></footer>
+        </div>
+      </section>
+
+      <section class="app-page" id="pageDashboard">
       <section class="balance-card" id="navaaBalanceCard">
         <div class="balance-info">
           <div class="balance-heading">
@@ -941,7 +989,7 @@
     ===============================================--->
     <!-- Application logic moved to app.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="app.js?v=79"></script>
+  <script src="app.js?v=80"></script>
   <script src="exchange.js?v=4"></script>
 </body>
 </html>
