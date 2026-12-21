@@ -6750,3 +6750,25 @@ body.navaa-home-active main{padding-bottom:0!important}
 @media(max-width:760px){.home-coin-render{width:min(76vw,390px)}}
 @media(max-width:420px){.home-coin-render{width:78vw}}
 @media(prefers-reduced-motion:reduce){.home-coin-render{animation:none}}
+
+
+/* NAVAA HERO ART PANEL — futuristic adaptive dark/light treatment */
+.home-hero-art{position:relative;isolation:isolate;min-width:0;overflow:hidden;border:1px solid rgba(74,211,203,.22);border-radius:26px;background:radial-gradient(ellipse at 50% 48%,rgba(19,215,202,.17) 0%,rgba(19,215,202,.07) 32%,transparent 66%),radial-gradient(ellipse at 50% 100%,rgba(33,91,150,.2),transparent 62%),linear-gradient(145deg,#071426 0%,#0b1d35 52%,#07101f 100%);box-shadow:inset 0 0 45px rgba(13,202,192,.07),0 18px 48px rgba(0,0,0,.18)}
+.home-hero-art:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.34;background-image:linear-gradient(rgba(93,197,206,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(93,197,206,.16) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 78%)}
+.home-hero-art:after{content:"";position:absolute;z-index:-1;width:74%;aspect-ratio:1;left:13%;top:10%;border:1px solid rgba(75,222,212,.23);border-radius:50%;box-shadow:0 0 0 22px rgba(75,222,212,.025),0 0 0 52px rgba(75,222,212,.018),inset 0 0 35px rgba(75,222,212,.06);transform:scaleY(.78);pointer-events:none}
+.home-coin-render{position:relative;z-index:1;animation:none!important;transform:none!important;filter:drop-shadow(0 24px 35px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(220,177,83,.16))}
+.home-art-glow{z-index:0;width:72%;background:rgba(20,211,198,.2);filter:blur(62px)}
+.home-art-caption{z-index:2;padding:7px 13px;border:1px solid rgba(113,208,204,.2);border-radius:30px;background:rgba(3,14,27,.64);color:#c5d9e7;backdrop-filter:blur(10px)}
+[data-theme="light"] .home-hero{background:radial-gradient(ellipse at 78% 45%,rgba(24,190,178,.12),transparent 40%),linear-gradient(125deg,#f7fbff 0%,#eaf4f8 58%,#f5f8fc 100%);border-color:rgba(20,143,145,.2);box-shadow:0 20px 55px rgba(28,69,90,.1)}
+[data-theme="light"] .home-hero h1{color:#10243b}
+[data-theme="light"] .home-hero-lead{color:#526b80}
+[data-theme="light"] .home-secondary-cta{border-color:rgba(35,83,105,.24);background:rgba(255,255,255,.72);color:#18364d}
+[data-theme="light"] .home-contract-note{color:#59748a}
+[data-theme="light"] .home-hero-index{color:#607b90}
+[data-theme="light"] .home-hero-art{border-color:rgba(15,143,145,.22);background:radial-gradient(ellipse at 50% 48%,rgba(22,192,183,.18),transparent 62%),radial-gradient(ellipse at 50% 100%,rgba(91,153,197,.13),transparent 65%),linear-gradient(145deg,#f7fcff 0%,#e6f2f6 52%,#f4f9fc 100%);box-shadow:inset 0 0 45px rgba(26,157,159,.07),0 16px 38px rgba(40,85,110,.1)}
+[data-theme="light"] .home-hero-art:before{opacity:.28;background-image:linear-gradient(rgba(27,131,145,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(27,131,145,.15) 1px,transparent 1px)}
+[data-theme="light"] .home-hero-art:after{border-color:rgba(22,151,153,.24);box-shadow:0 0 0 22px rgba(22,151,153,.035),0 0 0 52px rgba(22,151,153,.025),inset 0 0 35px rgba(22,151,153,.06)}
+[data-theme="light"] .home-art-caption{border-color:rgba(22,125,133,.2);background:rgba(249,254,255,.78);color:#315c70}
+@media(max-width:760px){.home-hero-art{min-height:clamp(250px,72vw,390px);padding:16px 10px 38px;border-radius:20px}.home-coin-render{width:min(72vw,360px)}.home-art-caption{bottom:9px;font-size:8px;letter-spacing:1.5px}}
+@media(max-width:420px){.home-hero-art{min-height:245px;padding:12px 7px 36px}.home-coin-render{width:min(76vw,320px)}.home-hero-art:before{background-size:27px 27px}}
+@media(prefers-reduced-motion:reduce){.home-coin-render{animation:none!important}}
