@@ -462,17 +462,22 @@
       catch (error) { setStatus(error.message || "Could not switch to Polygon Mainnet.", "error"); }
       return;
     }
+
+    // Snapshot the exact quote and wallet context used for this transaction.
+    const tradeAccount = account;
+    const tradeMode = mode;
     const raw = parseAmount($("exAmount").value);
-    if (raw === null || raw <= 0n || !currentQuote || currentQuote.raw !== raw || !currentQuote.executable) {
+    const quote = currentQuote;
+    if (raw === null || raw <= 0n || !quote || quote.raw !== raw || !quote.executable) {
       setStatus("Enter a valid amount and wait for its latest executable quote.", "warning");
       scheduleQuote();
       return;
     }
-    if (mode === "buy" && raw > polBalance) {
+    if (tradeMode === "buy" && raw > polBalance) {
       setStatus("Insufficient POL balance for this purchase.", "warning");
       return;
     }
-    if (mode === "sell" && raw > navaaBalance) {
+    if (tradeMode === "sell" && raw > navaaBalance) {
       setStatus("Insufficient NAVAA balance for this sale.", "warning");
       return;
     }
@@ -480,18 +485,44 @@
     busy = true;
     let refreshAfterTrade = false;
     updateTradeButton();
+
     try {
+      if (!window.ethereum) throw new Error("Wallet provider is unavailable. Reconnect your wallet.");
+      const activeAccounts = await window.ethereum.request({ method: "eth_accounts" });
+      const activeAccount = activeAccounts?.[0] ? ethers.getAddress(activeAccounts[0]) : null;
+      const activeChain = await window.ethereum.request({ method: "eth_chainId" });
+      if (!activeAccount || activeAccount.toLowerCase() !== tradeAccount.toLowerCase()) {
+        throw new Error("Wallet account changed. Please refresh the exchange quote and try again.");
+      }
+      if (BigInt(activeChain) !== POLYGON_CHAIN_ID) {
+        throw new Error("Wallet network changed. Switch back to Polygon Mainnet and try again.");
+      }
+
       const signer = await browserProvider.getSigner();
-      if (mode === "sell") {
+      const signerAddress = await signer.getAddress();
+      if (signerAddress.toLowerCase() !== tradeAccount.toLowerCase()) {
+        throw new Error("Wallet signer does not match the selected account. Reconnect and try again.");
+      }
+
+      if (tradeMode === "sell") {
         const tokenWrite = new ethers.Contract(TOKEN_ADDRESS, TOKEN_ABI, signer);
-        const currentAllowance = await tokenWrite.allowance(account, EXCHANGE_ADDRESS);
+        const currentAllowance = await tokenWrite.allowance(tradeAccount, EXCHANGE_ADDRESS);
         if (currentAllowance < raw) {
           setStatus("Confirm NAVAA approval in your wallet. This is a separate token approval transaction.", "info");
           const approvalTx = await tokenWrite.approve(EXCHANGE_ADDRESS, raw);
           setStatus("NAVAA approval submitted. Waiting for Polygon confirmation…", "info");
           const approvalReceipt = await approvalTx.wait();
           if (!approvalReceipt || approvalReceipt.status !== 1) throw new Error("NAVAA approval transaction failed.");
-          allowance = await tokenWrite.allowance(account, EXCHANGE_ADDRESS);
+
+          // Do not trust the previous account/network state after a wallet prompt.
+          const postApprovalAccounts = await window.ethereum.request({ method: "eth_accounts" });
+          const postApprovalAccount = postApprovalAccounts?.[0] ? ethers.getAddress(postApprovalAccounts[0]) : null;
+          const postApprovalChain = await window.ethereum.request({ method: "eth_chainId" });
+          if (!postApprovalAccount || postApprovalAccount.toLowerCase() !== tradeAccount.toLowerCase() ||
+              BigInt(postApprovalChain) !== POLYGON_CHAIN_ID) {
+            throw new Error("Wallet account or network changed during approval. Reconnect and refresh the quote before selling.");
+          }
+          allowance = await tokenWrite.allowance(tradeAccount, EXCHANGE_ADDRESS);
           updateTradeButton();
           setStatus("NAVAA approval confirmed. Press Sell NAVAA to complete your trade.", "success");
           showExchangeSuccess("approval", formatAmount(raw), "", approvalTx.hash);
@@ -499,14 +530,23 @@
         }
       }
 
+      // Recheck wallet context immediately before submitting the trade.
+      const finalAccounts = await window.ethereum.request({ method: "eth_accounts" });
+      const finalAccount = finalAccounts?.[0] ? ethers.getAddress(finalAccounts[0]) : null;
+      const finalChain = await window.ethereum.request({ method: "eth_chainId" });
+      if (!finalAccount || finalAccount.toLowerCase() !== tradeAccount.toLowerCase() ||
+          BigInt(finalChain) !== POLYGON_CHAIN_ID) {
+        throw new Error("Wallet account or network changed. No trade was submitted; refresh the quote and try again.");
+      }
+
       const exchangeWrite = new ethers.Contract(EXCHANGE_ADDRESS, EXCHANGE_ABI, signer);
       const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
       let tx;
-      if (mode === "buy") {
-        const minNAVAAOut = currentQuote.output * (BPS_DENOMINATOR - SLIPPAGE_BPS) / BPS_DENOMINATOR;
+      if (tradeMode === "buy") {
+        const minNAVAAOut = quote.output * (BPS_DENOMINATOR - SLIPPAGE_BPS) / BPS_DENOMINATOR;
         tx = await exchangeWrite.buy(minNAVAAOut, deadline, { value: raw });
       } else {
-        const minPOLOut = currentQuote.output * (BPS_DENOMINATOR - SLIPPAGE_BPS) / BPS_DENOMINATOR;
+        const minPOLOut = quote.output * (BPS_DENOMINATOR - SLIPPAGE_BPS) / BPS_DENOMINATOR;
         tx = await exchangeWrite.sell(raw, minPOLOut, deadline);
       }
 
@@ -514,10 +554,9 @@
       const receipt = await tx.wait();
       if (!receipt || receipt.status !== 1) throw new Error("The exchange transaction did not complete successfully.");
       setStatus("Trade confirmed successfully on Polygon Mainnet.", "success");
-      const completedMode = mode;
-      const paidAmount = formatAmount(raw) + (completedMode === "buy" ? " POL" : " NAVAA");
-      const receivedAmount = formatAmount(currentQuote.output) + (completedMode === "buy" ? " NAVAA" : " POL");
-      showExchangeSuccess(completedMode, paidAmount, receivedAmount, tx.hash);
+      const paidAmount = formatAmount(raw) + (tradeMode === "buy" ? " POL" : " NAVAA");
+      const receivedAmount = formatAmount(quote.output) + (tradeMode === "buy" ? " NAVAA" : " POL");
+      showExchangeSuccess(tradeMode, paidAmount, receivedAmount, tx.hash);
       $("exAmount").value = "";
       currentQuote = null;
       refreshAfterTrade = true;
