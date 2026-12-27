@@ -3713,7 +3713,6 @@ function bindWalletEvents() {
     if(window.ethereum?.on){
       window.ethereum.removeListener?.("accountsChanged",handleReferralWalletChange);
       window.ethereum.on("accountsChanged",handleReferralWalletChange);
-      window.ethereum.removeListener?.("chainChanged",()=>{});
       window.ethereum.on("chainChanged",()=>window.location.reload());
     }
     if(refreshTimer)clearInterval(refreshTimer);
