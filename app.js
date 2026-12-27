@@ -17,16 +17,21 @@
 
       const themeToggle = document.getElementById("themeToggle");
       function setTheme(theme) {
+        const safeTheme = theme === "light" ? "light" : "dark";
         document.documentElement.setAttribute(
           "data-theme",
-          theme
+          safeTheme
         );
 
-        localStorage.setItem("navaa-theme", theme);
+        try {
+          localStorage.setItem("navaa-theme", safeTheme);
+        } catch (_) {
+          // Theme still works for this page view when storage is unavailable.
+        }
 
         if (themeToggle) {
           themeToggle.textContent =
-            theme === "dark" ? "☀" : "☾";
+            safeTheme === "dark" ? "☀" : "☾";
         }
       }
       
@@ -34,15 +39,19 @@
                   Load saved theme
       **************************************/
 
-      const savedTheme =
-        localStorage.getItem("navaa-theme") || "dark";
+      let savedTheme = "dark";
+      try {
+        savedTheme = localStorage.getItem("navaa-theme") === "light" ? "light" : "dark";
+      } catch (_) {
+        // Use the default theme when browser storage is unavailable.
+      }
       setTheme(savedTheme);
 
     /**************************************
                   Toggle theme
     **************************************/
 
-      themeToggle.addEventListener("click", () => {
+      themeToggle?.addEventListener("click", () => {
 
         const currentTheme =
           document.documentElement.getAttribute("data-theme");
