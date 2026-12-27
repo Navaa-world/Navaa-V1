@@ -3517,9 +3517,10 @@ function bindWalletEvents() {
       status("Available reward balance read directly from the staking contract.");
 
       try{
+        if(lastScannedBlock===null){emptyTable("Loading referral activity from Polygon Mainnet…");setText("referScanNote","Loading complete referral history…");setText("referTotalCount","Loading…");setText("referLifetimeEarned","Loading…");setText("referWithdrawn","Loading…");}
         const events=await loadAllReferralEvents();
         renderDashboardEvents(events.stakes,events.withdrawals);
-        setText("referScanNote",events.fullHistory?"Complete event history scanned from staking contract deployment block "+events.from.toLocaleString()+".":"Showing recent referral events from block "+events.from.toLocaleString()+". Earlier activity may be missing.");
+        setText("referScanNote",events.fullHistory?"Complete referral event history loaded from Polygon indexed logs.":"Showing recent referral events from block "+events.from.toLocaleString()+". Earlier activity may be missing.");
         status("Referral dashboard updated from Polygon Mainnet.");
       }catch(error){
         console.error("NAVAA referral history scan failed:",error);
