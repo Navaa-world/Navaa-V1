@@ -3215,7 +3215,7 @@ function bindWalletEvents() {
     const body=$("referListBody");if(!body)return;
     body.replaceChildren();
     const row=make("tr"),cell=make("td","refer-empty",message);
-    cell.colSpan=4;row.appendChild(cell);body.appendChild(row);
+    cell.colSpan=5;row.appendChild(cell);body.appendChild(row);
   }
   function reset(){
     canRefer=false;
@@ -3375,19 +3375,36 @@ function bindWalletEvents() {
     const body=$("referListBody");if(!body)return;
     body.replaceChildren();
     const firstByWallet=new Map();
-    for(const item of events){
+    const ordered=[...events].sort((a,b)=>a.blockNumber-b.blockNumber||(a.logIndex||0)-(b.logIndex||0));
+    for(const item of ordered){
       const a=item.parsed.args,who=String(a.user).toLowerCase();
       if(!firstByWallet.has(who))firstByWallet.set(who,item);
     }
     const rows=[...firstByWallet.values()];
-    if(!rows.length){emptyTable("No wallets have completed a first stake using your referral link yet.");return;}
-    for(const item of rows){
+    if(!rows.length){emptyTable("No direct wallets have completed an eligible first stake yet.");return;}
+    rows.forEach((item,index)=>{
       const a=item.parsed.args,row=make("tr");
-      row.append(make("td","refer-wallet-cell",short(a.user)),make("td","",format(a.amount)+" NAVAA"),make("td","",format(a.referralReward)+" NAVAA"));
-      const cell=make("td"),link=make("a","","View transaction");
-      link.href=txUrl(item.transactionHash);link.target="_blank";link.rel="noopener noreferrer";
-      cell.appendChild(link);row.appendChild(cell);body.appendChild(row);
-    }
+      const serial=make("td","refer-serial-cell",String(index+1));
+      serial.dataset.label="#";
+      const walletCell=make("td","refer-wallet-cell");
+      walletCell.dataset.label="Wallet address";
+      const wallet=String(a.user);
+      const walletLink=make("a","refer-wallet-address",wallet);
+      walletLink.href="https://polygonscan.com/address/"+encodeURIComponent(wallet);
+      walletLink.target="_blank";walletLink.rel="noopener noreferrer";
+      walletCell.appendChild(walletLink);
+      const stakeCell=make("td","",format(a.amount)+" NAVAA");
+      stakeCell.dataset.label="First stake";
+      const rewardCell=make("td","refer-reward-cell",format(a.referralReward)+" NAVAA");
+      rewardCell.dataset.label="Reward generated";
+      const txCell=make("td","refer-tx-cell");
+      txCell.dataset.label="Transaction";
+      const txLink=make("a","","View transaction");
+      txLink.href=txUrl(item.transactionHash);txLink.target="_blank";txLink.rel="noopener noreferrer";
+      txCell.appendChild(txLink);
+      row.append(serial,walletCell,stakeCell,rewardCell,txCell);
+      body.appendChild(row);
+    });
   }
 
   function renderHistory(stakes,withdrawals){
