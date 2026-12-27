@@ -2257,9 +2257,8 @@ pausedState = isPaused === true;
         token.balanceOf(account),
         staking.maxStakeCapacity(account),
         token.allowance(account, STAKE_ADDRESS),
-        staking.hasStaked(account), 
-         staking.paused(),
-         token.allowance(account, STAKE_ADDRESS)
+        staking.hasStaked(account),
+        staking.paused()
       ]);
 
       if (isPaused) throw new Error("Staking is paused.");
@@ -3760,7 +3759,61 @@ function bindWalletEvents() {
   function receive(){if(!account)return;$("transferReceiveAddress").textContent=account;$("transferCopyAddressBtn").disabled=false;const qr=$("transferQrCode");qr.replaceChildren();if(window.QRCode)new QRCode(qr,{text:account,width:180,height:180,colorDark:"#080D1C",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});else qr.textContent="QR code unavailable. Copy the address below.";status("transferReceiveStatus","Your Polygon wallet address is ready to receive NAVAA.");}
   async function connect(prompt=false){if(!window.ethereum)throw Error("Open NAVAA in MetaMask, Trust Wallet or SafePal.");provider=new ethers.BrowserProvider(window.ethereum,"any");const accounts=await window.ethereum.request({method:prompt?"eth_requestAccounts":"eth_accounts"});if(!accounts?.length){account=signer=token=null;balance=0n;disconnected();return false;}const net=await provider.getNetwork();if(net.chainId!==137n)throw Error("Please switch your wallet to Polygon Mainnet.");account=ethers.getAddress(accounts[0]);signer=await provider.getSigner();token=new ethers.Contract(TOKEN,ABI,signer);decimals=Number(await token.decimals());await refresh();receive();return true;}
   function validateAmount(){const raw=($("transferAmount").value||"").trim();let amount=0n;try{if(raw)amount=ethers.parseUnits(raw,decimals);}catch{}const ok=!!account&&!busy&&amount>0n&&amount<=balance;$("transferSendBtn").disabled=!ok;if(raw&&amount<=0n)status("transferSendStatus","Enter a valid amount greater than zero.",true);else if(raw&&amount>balance)status("transferSendStatus","Insufficient NAVAA balance.",true);else if(raw&&ok)status("transferSendStatus","Ready to send. Confirm the transaction in your wallet.");else if(!raw)status("transferSendStatus","Enter an amount to continue.");}
-  async function send(){if(busy)return;try{if(!account&&!(await connect(true)))return;const to=ethers.getAddress(($("transferRecipient").value||"").trim());if(to.toLowerCase()===account.toLowerCase())throw Error("You cannot send NAVAA to the same wallet.");const raw=($("transferAmount").value||"").trim();if(!raw)throw Error("Enter the NAVAA amount.");const amount=ethers.parseUnits(raw,decimals);if(amount<=0n)throw Error("Amount must be greater than zero.");balance=await token.balanceOf(account);if(amount>balance)throw Error("Insufficient NAVAA balance.");busy=true;$("transferSendBtn").disabled=true;$("transferSendBtn").textContent="Processing…";status("transferSendStatus","Confirm the NAVAA transfer in your wallet.");const tx=await token.transfer(to,amount);status("transferSendStatus","Transaction submitted. Waiting for Polygon confirmation…");const receipt=await tx.wait();if(receipt.status!==1)throw Error("The transaction was not successful.");$("transferAmount").value="";await refresh();status("transferSendStatus","Sent "+fmt(amount)+" NAVAA successfully. Transaction: "+tx.hash);showSuccess(amount,to,tx.hash);window.dispatchEvent(new Event("navaa:refresh-balance"));}catch(e){console.error("NAVAA transfer failed:",e);status("transferSendStatus",e.shortMessage||e.reason||e.message||"NAVAA transfer failed.",true);}finally{busy=false;$("transferSendBtn").textContent="Send NAVAA";if(!$("transferAmount").value.trim())$("transferSendBtn").disabled=!account;else validateAmount();}}
+  async function send() {
+    if (busy) return;
+    try {
+      if (!account && !(await connect(true))) return;
+      const transferAccount = account;
+      const transferSigner = signer;
+      const transferToken = token;
+      if (!transferAccount || !transferSigner || !transferToken) throw Error("Connect your wallet first.");
+
+      const to = ethers.getAddress(($("transferRecipient").value || "").trim());
+      if (to.toLowerCase() === transferAccount.toLowerCase()) throw Error("You cannot send NAVAA to the same wallet.");
+      const raw = ($("transferAmount").value || "").trim();
+      if (!raw) throw Error("Enter the NAVAA amount.");
+      const amount = ethers.parseUnits(raw, decimals);
+      if (amount <= 0n) throw Error("Amount must be greater than zero.");
+
+      balance = await transferToken.balanceOf(transferAccount);
+      if (amount > balance) throw Error("Insufficient NAVAA balance.");
+
+      // Verify the selected account, signer and Polygon network immediately before signing.
+      const activeAccounts = await window.ethereum.request({ method: "eth_accounts" });
+      const activeAccount = activeAccounts?.[0] ? ethers.getAddress(activeAccounts[0]) : null;
+      const activeChain = await window.ethereum.request({ method: "eth_chainId" });
+      const signerAddress = await transferSigner.getAddress();
+      if (!activeAccount || activeAccount.toLowerCase() !== transferAccount.toLowerCase() ||
+          signerAddress.toLowerCase() !== transferAccount.toLowerCase()) {
+        throw Error("Wallet account changed. Reconnect before sending NAVAA.");
+      }
+      if (BigInt(activeChain) !== 137n) throw Error("Switch your wallet to Polygon Mainnet before sending.");
+
+      busy = true;
+      $("transferSendBtn").disabled = true;
+      $("transferSendBtn").textContent = "Processing…";
+      status("transferSendStatus", "Confirm the NAVAA transfer in your wallet.");
+      const transferContract = new ethers.Contract(TOKEN, ABI, transferSigner);
+      const tx = await transferContract.transfer(to, amount);
+      status("transferSendStatus", "Transaction submitted. Waiting for Polygon confirmation…");
+      const receipt = await tx.wait();
+      if (!receipt || Number(receipt.status) !== 1) throw Error("The transaction was not successful.");
+
+      $("transferAmount").value = "";
+      await refresh();
+      status("transferSendStatus", "Sent " + fmt(amount) + " NAVAA successfully. Transaction: " + tx.hash);
+      showSuccess(amount, to, tx.hash);
+      window.dispatchEvent(new Event("navaa:refresh-balance"));
+    } catch (e) {
+      console.error("NAVAA transfer failed:", e);
+      status("transferSendStatus", e.shortMessage || e.reason || e.message || "NAVAA transfer failed.", true);
+    } finally {
+      busy = false;
+      $("transferSendBtn").textContent = "Send NAVAA";
+      if (!$("transferAmount").value.trim()) $("transferSendBtn").disabled = !account;
+      else validateAmount();
+    }
+  }
   function tab(name){const send=name==="send";$("transferSendPanel").hidden=!send;$("transferReceivePanel").hidden=send;$("transferSendTab").classList.toggle("active",send);$("transferReceiveTab").classList.toggle("active",!send);$("transferSendTab").setAttribute("aria-selected",String(send));$("transferReceiveTab").setAttribute("aria-selected",String(!send));}
   function showSuccess(amount,to,hash){$("transferSuccessAmount").textContent=fmt(amount)+" NAVAA";$("transferSuccessRecipient").textContent=to;$("transferSuccessTxLink").href="https://polygonscan.com/tx/"+hash;$("transferSuccessModal").hidden=false;}
   function closeModal(which){$("transferSuccessModal").hidden=true;}
