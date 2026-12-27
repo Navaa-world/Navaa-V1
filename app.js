@@ -3761,6 +3761,7 @@ function bindWalletEvents() {
   function validateAmount(){const raw=($("transferAmount").value||"").trim();let amount=0n;try{if(raw)amount=ethers.parseUnits(raw,decimals);}catch{}const ok=!!account&&!busy&&amount>0n&&amount<=balance;$("transferSendBtn").disabled=!ok;if(raw&&amount<=0n)status("transferSendStatus","Enter a valid amount greater than zero.",true);else if(raw&&amount>balance)status("transferSendStatus","Insufficient NAVAA balance.",true);else if(raw&&ok)status("transferSendStatus","Ready to send. Confirm the transaction in your wallet.");else if(!raw)status("transferSendStatus","Enter an amount to continue.");}
   async function send() {
     if (busy) return;
+    busy = true;
     try {
       if (!account && !(await connect(true))) return;
       const transferAccount = account;
@@ -3789,7 +3790,6 @@ function bindWalletEvents() {
       }
       if (BigInt(activeChain) !== 137n) throw Error("Switch your wallet to Polygon Mainnet before sending.");
 
-      busy = true;
       $("transferSendBtn").disabled = true;
       $("transferSendBtn").textContent = "Processing…";
       status("transferSendStatus", "Confirm the NAVAA transfer in your wallet.");
