@@ -44,11 +44,8 @@
   let account = null;
   let walletOnPolygon = false;
   let paused = false;
-  let ownerAddress = null;
   let buyRate = 0n;
   let sellRate = 0n;
-  let polReserve = 0n;
-  let navaaReserve = 0n;
   let polBalance = 0n;
   let navaaBalance = 0n;
   let allowance = 0n;
@@ -356,10 +353,7 @@
         contractRead.navaa(),
         contractRead.buyRate(),
         contractRead.sellRate(),
-        contractRead.paused(),
-        contractRead.owner(),
-        readProvider.getBalance(EXCHANGE_ADDRESS),
-        tokenRead.balanceOf(EXCHANGE_ADDRESS)
+        contractRead.paused()
       ]);
       if (!code || code === "0x") throw new Error("Exchange contract code was not found on Polygon Mainnet.");
       if (deployedToken.toLowerCase() !== TOKEN_ADDRESS.toLowerCase()) {
@@ -368,9 +362,6 @@
       buyRate = values[0];
       sellRate = values[1];
       paused = values[2];
-      ownerAddress = values[3];
-      polReserve = values[4];
-      navaaReserve = values[5];
 
       if (account) {
         const balancesPromise = Promise.all([
