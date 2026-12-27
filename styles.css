@@ -6773,7 +6773,11 @@ body.ex-success-open{overflow:hidden}
     content:attr(data-label);color:var(--rf-muted);font-size:9px;
     font-weight:750;letter-spacing:.35px;text-transform:uppercase;
   }
-  #pageRefer .refer-direct-table tbody td.refer-serial-cell{grid-column:1/-1;display:none}
+  #pageRefer .refer-direct-table tbody td.refer-serial-cell{
+    grid-column:1/-1;display:flex;width:max-content;min-width:28px;
+    padding:4px 8px;border:1px solid rgba(24,214,197,.22);border-radius:999px;
+    background:rgba(24,214,197,.08);color:var(--rf-accent)!important;font-weight:750;
+  }
   #pageRefer .refer-direct-table tbody td.refer-wallet-cell{grid-column:1/-1}
   #pageRefer .refer-direct-table tbody td.refer-wallet-cell .refer-wallet-address{font-size:10px;line-height:1.5}
   #pageRefer .refer-direct-table tbody td.refer-tx-cell{align-items:flex-start}
