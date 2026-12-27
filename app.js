@@ -670,10 +670,8 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
   const TOKEN_ADDRESS = "0x82dba663278ADF0c398c1795a31760c7a76CA932";
   const POLYGON_CHAIN_ID = 137n;
 
-  const MIN_STAKE = 1000n;
   const LOCK_SECONDS = 1825n * 86400n;
   const DAILY_RATE = 7n * 10n ** 14n; // 0.07% per day, matching the deployed contract
-  const CLAIM_COOLDOWN = 30n * 86400n;
 
   // Lifetime history is read from the Polygon Blockscout indexed contract logs.
   const HISTORY_LOGS_ENDPOINT = "https://polygon.blockscout.com/api/v2/addresses/" + STAKE_ADDRESS + "/logs";
