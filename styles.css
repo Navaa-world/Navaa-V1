@@ -6662,3 +6662,126 @@ body.ex-success-open{overflow:hidden}
 @keyframes exSuccessRise{from{opacity:0;transform:translateY(13px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:420px){.ex-success-modal{padding:13px}.ex-success-dialog{padding:26px 18px 19px;border-radius:19px}.ex-success-orbit{width:66px;height:66px}}
 @media(prefers-reduced-motion:reduce){.ex-success-modal,.ex-success-dialog{animation:none}}
+
+
+/* 2026-12-27: Direct referral staking dashboard */
+#pageRefer .refer-direct-panel{
+  margin-top:18px;
+  padding:clamp(16px,2.2vw,24px);
+  border:1px solid var(--rf-line);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(24,214,197,.055),var(--rf-card) 42%);
+  box-shadow:0 12px 34px rgba(0,0,0,.09);
+}
+#pageRefer .refer-direct-heading{align-items:flex-start;margin-bottom:18px}
+#pageRefer .refer-direct-kicker{
+  display:block;margin-bottom:7px;color:var(--rf-accent);
+  font-size:10px;font-weight:800;letter-spacing:1.25px;
+}
+#pageRefer .refer-direct-heading h2{font-size:clamp(18px,2vw,21px);letter-spacing:-.35px}
+#pageRefer .refer-direct-heading p,
+#pageRefer .refer-direct-table-heading p{
+  margin:6px 0 0;color:var(--rf-muted);font-size:12px;line-height:1.5;
+}
+#pageRefer .refer-direct-network,
+#pageRefer .refer-direct-rate{
+  flex:0 0 auto;padding:7px 10px;border:1px solid rgba(24,214,197,.25);
+  border-radius:999px;background:rgba(24,214,197,.08);color:var(--rf-accent);
+  font-size:10px;font-weight:700;white-space:nowrap;
+}
+#pageRefer .refer-direct-stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+}
+#pageRefer .refer-direct-stat{
+  min-width:0;padding:15px 14px;border:1px solid var(--rf-line);
+  border-radius:13px;background:var(--rf-bg);
+}
+#pageRefer .refer-direct-stat span,
+#pageRefer .refer-direct-stat small{display:block;color:var(--rf-muted);font-size:11px;line-height:1.4}
+#pageRefer .refer-direct-stat strong{
+  display:block;margin:9px 0 5px;color:var(--rf-text);
+  font-size:clamp(19px,2.2vw,25px);font-weight:700;line-height:1.2;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+#pageRefer .refer-direct-stat small{font-size:10px}
+#pageRefer .refer-direct-table-heading{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  margin:24px 0 12px;
+}
+#pageRefer .refer-direct-table-heading h3{margin:0;font-size:15px;font-weight:700}
+#pageRefer .refer-direct-table-wrap{
+  width:100%;overflow-x:auto;border:1px solid var(--rf-line);
+  border-radius:12px;background:var(--rf-bg);overscroll-behavior-x:contain;
+}
+#pageRefer .refer-direct-table{
+  width:100%;min-width:760px;border-collapse:collapse;text-align:left;
+  font-size:12px;
+}
+#pageRefer .refer-direct-table th{
+  padding:13px 12px;color:var(--rf-muted);background:rgba(127,145,170,.07);
+  font-size:10px;font-weight:750;letter-spacing:.35px;text-transform:uppercase;
+  white-space:nowrap;
+}
+#pageRefer .refer-direct-table td{
+  padding:14px 12px;border-top:1px solid var(--rf-line);
+  color:var(--rf-text);vertical-align:middle;font-variant-numeric:tabular-nums;
+}
+#pageRefer .refer-direct-table tbody tr:hover{background:rgba(24,214,197,.035)}
+#pageRefer .refer-serial-cell{width:42px;color:var(--rf-muted)!important}
+#pageRefer .refer-wallet-address{
+  display:inline-block;max-width:100%;color:var(--rf-text);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+  overflow-wrap:anywhere;text-decoration:none;
+}
+#pageRefer .refer-wallet-address:hover{color:var(--rf-accent);text-decoration:underline}
+#pageRefer .refer-reward-cell{color:var(--rf-accent)!important;font-weight:750;white-space:nowrap}
+#pageRefer .refer-tx-cell a{color:var(--rf-accent);font-weight:650;text-decoration:none;white-space:nowrap}
+#pageRefer .refer-tx-cell a:hover{text-decoration:underline}
+#pageRefer .refer-direct-scan-note,
+#pageRefer .refer-direct-status{
+  margin:11px 2px 0;color:var(--rf-muted);font-size:10px;line-height:1.55;
+}
+#pageRefer .refer-direct-status:empty{display:none}
+#pageRefer .refer-direct-table .refer-empty{padding:25px 14px!important}
+@media(max-width:900px){
+  #pageRefer .refer-direct-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  #pageRefer .refer-direct-panel{padding:15px 12px;border-radius:15px}
+  #pageRefer .refer-direct-heading{gap:8px}
+  #pageRefer .refer-direct-network{font-size:9px;padding:6px 8px}
+  #pageRefer .refer-direct-stats{gap:8px}
+  #pageRefer .refer-direct-stat{padding:12px 10px}
+  #pageRefer .refer-direct-stat span{font-size:10px}
+  #pageRefer .refer-direct-stat strong{font-size:clamp(17px,5vw,21px)}
+  #pageRefer .refer-direct-table-heading{align-items:flex-start;flex-direction:column;margin-top:20px}
+  #pageRefer .refer-direct-rate{font-size:9px}
+  #pageRefer .refer-direct-table-wrap{overflow:visible;border:0;background:transparent}
+  #pageRefer .refer-direct-table{display:block;min-width:0}
+  #pageRefer .refer-direct-table thead{display:none}
+  #pageRefer .refer-direct-table tbody{display:grid;gap:9px}
+  #pageRefer .refer-direct-table tbody tr{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;
+    padding:8px 10px;border:1px solid var(--rf-line);border-radius:12px;
+    background:var(--rf-bg);
+  }
+  #pageRefer .refer-direct-table tbody td{
+    display:flex;min-width:0;flex-direction:column;gap:5px;
+    padding:8px 2px;border:0;font-size:11px;overflow-wrap:anywhere;
+  }
+  #pageRefer .refer-direct-table tbody td::before{
+    content:attr(data-label);color:var(--rf-muted);font-size:9px;
+    font-weight:750;letter-spacing:.35px;text-transform:uppercase;
+  }
+  #pageRefer .refer-direct-table tbody td.refer-serial-cell{grid-column:1/-1;display:none}
+  #pageRefer .refer-direct-table tbody td.refer-wallet-cell{grid-column:1/-1}
+  #pageRefer .refer-direct-table tbody td.refer-wallet-cell .refer-wallet-address{font-size:10px;line-height:1.5}
+  #pageRefer .refer-direct-table tbody td.refer-tx-cell{align-items:flex-start}
+  #pageRefer .refer-direct-table tbody td[colspan]{display:block;text-align:center}
+  #pageRefer .refer-direct-table tbody td[colspan]::before{display:none}
+}
+@media(max-width:360px){
+  #pageRefer .refer-direct-stats{grid-template-columns:1fr 1fr}
+  #pageRefer .refer-direct-stat{padding:10px 8px}
+  #pageRefer .refer-direct-stat strong{font-size:16px}
+}
