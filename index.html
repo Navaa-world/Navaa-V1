@@ -516,6 +516,65 @@
 
           </section>
 
+          <!-- Direct referral staking performance -->
+          <section class="refer-panel refer-direct-panel" aria-labelledby="referDirectTitle">
+            <div class="refer-panel-heading refer-direct-heading">
+              <div>
+                <span class="refer-direct-kicker">ON-CHAIN PERFORMANCE</span>
+                <h2 id="referDirectTitle">Direct Staking Referrals</h2>
+                <p>Verified first-stake activity linked directly to your wallet.</p>
+              </div>
+              <span class="refer-direct-network">Polygon Mainnet</span>
+            </div>
+            <div class="refer-direct-stats" aria-live="polite">
+              <article class="refer-direct-stat">
+                <span>Direct staked users</span>
+                <strong id="referTotalCount">—</strong>
+                <small>Successful first stakes</small>
+              </article>
+              <article class="refer-direct-stat">
+                <span>Lifetime rewards generated</span>
+                <strong><bdi id="referLifetimeEarned">—</bdi></strong>
+                <small>NAVAA · before withdrawals</small>
+              </article>
+              <article class="refer-direct-stat">
+                <span>Available rewards</span>
+                <strong><bdi id="referAvailable">—</bdi></strong>
+                <small>NAVAA · on-chain balance</small>
+              </article>
+              <article class="refer-direct-stat">
+                <span>Total withdrawn</span>
+                <strong><bdi id="referWithdrawn">—</bdi></strong>
+                <small>NAVAA · net received</small>
+              </article>
+            </div>
+            <div class="refer-direct-table-heading">
+              <div>
+                <h3>Referral staking records</h3>
+                <p>Each wallet appears once, using its first eligible stake.</p>
+              </div>
+              <span class="refer-direct-rate">12% first-stake reward</span>
+            </div>
+            <div class="refer-direct-table-wrap" role="region" aria-label="Direct referral staking records" tabindex="0">
+              <table class="refer-direct-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Wallet address</th>
+                    <th scope="col">First stake</th>
+                    <th scope="col">Reward generated</th>
+                    <th scope="col">Transaction</th>
+                  </tr>
+                </thead>
+                <tbody id="referListBody">
+                  <tr><td class="refer-empty" colspan="5">Connect your wallet to load referral activity.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="refer-direct-scan-note" id="referScanNote" aria-live="polite">Connect your Polygon wallet to scan referral events.</p>
+            <p class="refer-direct-status" id="referStatus" role="status" aria-live="polite"></p>
+          </section>
+
           <section class="refer-how-section" id="referHowItWorks" aria-labelledby="referHowTitle">
             <h2 id="referHowTitle">How It Works</h2>
             <p class="refer-how-subtitle">A simple guide to staking and earning with NAVAA.</p>
