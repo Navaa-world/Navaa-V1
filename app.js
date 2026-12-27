@@ -454,9 +454,14 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
         });
 
         // Restore the same section after a pull-to-refresh reload.
-        const refreshRestorePage = sessionStorage.getItem('navaa-refresh-page');
+        let refreshRestorePage = null;
+        try {
+          refreshRestorePage = sessionStorage.getItem('navaa-refresh-page');
+          if (refreshRestorePage) sessionStorage.removeItem('navaa-refresh-page');
+        } catch (_) {
+          // Session storage may be unavailable; keep the app usable without page restoration.
+        }
         if (refreshRestorePage) {
-          sessionStorage.removeItem('navaa-refresh-page');
           history.replaceState({ navaaPage: refreshRestorePage }, '', location.href);
           showPage(refreshRestorePage, true);
         }
@@ -541,7 +546,11 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
               pullRefreshing = true;
               const activePage = document.querySelector('.app-page.active')?.id
                 ?.replace('page', '').toLowerCase() || 'dashboard';
-              sessionStorage.setItem('navaa-refresh-page', activePage);
+              try {
+                sessionStorage.setItem('navaa-refresh-page', activePage);
+              } catch (_) {
+                // Refresh still works when session storage is unavailable.
+              }
               appScroller.classList.remove('navaa-pulling');
               appScroller.classList.add('navaa-refreshing');
               pullIndicator.classList.add('is-visible', 'is-ready');
