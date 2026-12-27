@@ -3330,14 +3330,78 @@ function bindWalletEvents() {
     throw lastError||new Error("No Polygon RPC could provide the latest block.");
   }
 
+  async function loadReferralHistoryFromExplorer(){
+    const stakes=[],withdrawals=[];
+    let nextParams=null;
+    let page=0;
+    do{
+      const url=new URL("https://polygon.blockscout.com/api/v2/addresses/"+STAKE_ADDRESS+"/logs");
+      if(nextParams){
+        Object.entries(nextParams).forEach(([key,value])=>{
+          if(value!==null&&value!==undefined)url.searchParams.set(key,String(value));
+        });
+      }
+      let response=null,lastError=null;
+      for(let attempt=0;attempt<4;attempt++){
+        try{
+          response=await fetch(url.toString(),{method:"GET",headers:{"accept":"application/json"},cache:"no-store"});
+          if(response.ok)break;
+          if(response.status===429||response.status>=500){
+            await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+            continue;
+          }
+          throw new Error("Polygon history service returned HTTP "+response.status);
+        }catch(error){
+          lastError=error;
+          if(attempt<3)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+        }
+      }
+      if(!response||!response.ok)throw lastError||new Error("Could not retrieve Polygon referral history.");
+      const payload=await response.json();
+      if(!Array.isArray(payload.items))throw new Error("Polygon history service returned an unexpected response.");
+      for(const raw of payload.items){
+        try{
+          const parsed=iface.parseLog({topics:raw.topics,data:raw.data});
+          if(!parsed)continue;
+          const args=parsed.args;
+          const blockNumber=Number(raw.block_number);
+          const transactionHash=String(raw.transaction_hash||"");
+          const logIndex=Number(raw.index??raw.log_index??0);
+          if(!Number.isFinite(blockNumber)||!transactionHash)continue;
+          if(parsed.name==="Staked"&&String(args.referrer).toLowerCase()===account.toLowerCase()&&BigInt(args.referralReward||0)>0n){
+            stakes.push({parsed,blockNumber,transactionHash,logIndex});
+          }else if(parsed.name==="ReferralWithdrawn"&&String(args.user).toLowerCase()===account.toLowerCase()){
+            withdrawals.push({parsed,blockNumber,transactionHash,logIndex});
+          }
+        }catch(error){console.warn("Skipping an unreadable Polygon referral log:",error);}
+      }
+      page++;
+      nextParams=payload.next_page_params||null;
+      setText("referScanNote","Loading complete referral history… "+page+" pages checked.");
+    }while(nextParams);
+    return {stakes,withdrawals};
+  }
+
   async function loadAllReferralEvents(){
     const latest=await getLatestEventBlock();
     if(lastScannedBlock===null){
-      await findDeploymentBlock();
-      lastScannedBlock=historyStart-1;
+      // Load the contract's indexed logs from Polygon Blockscout on first visit.
+      // This avoids attempting thousands of eth_getLogs ranges from block zero
+      // when an RPC provider cannot answer historical eth_getCode requests.
+      const history=await loadReferralHistoryFromExplorer();
+      cachedStakes=history.stakes;
+      cachedWithdrawals=history.withdrawals;
+      cachedStakes.sort((a,b)=>a.blockNumber-b.blockNumber||(a.logIndex||0)-(b.logIndex||0));
+      cachedWithdrawals.sort((a,b)=>a.blockNumber-b.blockNumber||(a.logIndex||0)-(b.logIndex||0));
+      historyStart=0;
+      deploymentBlock=0;
+      deploymentBlockKnown=true;
+      lastScannedBlock=latest;
+      persistHistoryCache();
+      return {latest,from:0,stakes:cachedStakes,withdrawals:cachedWithdrawals,fullHistory:true};
     }
-    const from=Math.max(historyStart,lastScannedBlock+1);
-    if(from>latest)return {latest,from:historyStart,stakes:cachedStakes,withdrawals:cachedWithdrawals,fullHistory:deploymentBlockKnown};
+    const from=Math.max(0,lastScannedBlock+1);
+    if(from>latest)return {latest,from:historyStart??0,stakes:cachedStakes,withdrawals:cachedWithdrawals,fullHistory:deploymentBlockKnown};
     const ranges=[];
     for(let start=from;start<=latest;start+=LOG_CHUNK)ranges.push([start,Math.min(start+LOG_CHUNK-1,latest)]);
     let cursor=0;
@@ -3347,28 +3411,23 @@ function bindWalletEvents() {
         const index=cursor++,[start,end]=ranges[index];
         const events=await scanRange(start,end);
         newStakes.push(...events.stakes);newWithdrawals.push(...events.withdrawals);
-        // Publish the results as each chunk completes; never leave the overview
-        // showing placeholder dashes while a full-history scan is still running.
-        const visibleStakes=cachedStakes.concat(newStakes);
-        const visibleWithdrawals=cachedWithdrawals.concat(newWithdrawals);
-        renderDashboardEvents(visibleStakes,visibleWithdrawals);
-        setText("referScanNote","Loading referral history… scanned through block "+end.toLocaleString()+".");
+        renderDashboardEvents(cachedStakes.concat(newStakes),cachedWithdrawals.concat(newWithdrawals));
+        setText("referScanNote","Checking recent referral activity… block "+end.toLocaleString()+".");
       }
     });
     await Promise.all(workers);
     const mergeUnique=(existing,incoming)=>{
-      const seen=new Set(existing.map(x=>String(x.transactionHash||'').toLowerCase()+':'+String(x.logIndex??0)));
+      const seen=new Set(existing.map(x=>String(x.transactionHash||"").toLowerCase()+":"+String(x.logIndex??0)));
       for(const item of incoming){
-        const key=String(item.transactionHash||'').toLowerCase()+':'+String(item.logIndex??0);
+        const key=String(item.transactionHash||"").toLowerCase()+":"+String(item.logIndex??0);
         if(!seen.has(key)){seen.add(key);existing.push(item);}
       }
       existing.sort((a,b)=>a.blockNumber-b.blockNumber||(a.logIndex||0)-(b.logIndex||0));
     };
     mergeUnique(cachedStakes,newStakes);mergeUnique(cachedWithdrawals,newWithdrawals);
     lastScannedBlock=latest;
-    if(historyStart===0){deploymentBlock=0;deploymentBlockKnown=true;}
     persistHistoryCache();
-    return {latest,from:historyStart,stakes:cachedStakes,withdrawals:cachedWithdrawals,fullHistory:deploymentBlockKnown};
+    return {latest,from:historyStart??0,stakes:cachedStakes,withdrawals:cachedWithdrawals,fullHistory:deploymentBlockKnown};
   }
 
   function renderReferrals(events){
