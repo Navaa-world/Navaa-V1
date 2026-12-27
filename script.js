@@ -17,16 +17,21 @@
 
       const themeToggle = document.getElementById("themeToggle");
       function setTheme(theme) {
+        const safeTheme = theme === "light" ? "light" : "dark";
         document.documentElement.setAttribute(
           "data-theme",
-          theme
+          safeTheme
         );
 
-        localStorage.setItem("navaa-theme", theme);
+        try {
+          localStorage.setItem("navaa-theme", safeTheme);
+        } catch (_) {
+          // Theme still works for this page view when storage is unavailable.
+        }
 
         if (themeToggle) {
           themeToggle.textContent =
-            theme === "dark" ? "☀" : "☾";
+            safeTheme === "dark" ? "☀" : "☾";
         }
       }
       
@@ -34,15 +39,19 @@
                   Load saved theme
       **************************************/
 
-      const savedTheme =
-        localStorage.getItem("navaa-theme") || "dark";
+      let savedTheme = "dark";
+      try {
+        savedTheme = localStorage.getItem("navaa-theme") === "light" ? "light" : "dark";
+      } catch (_) {
+        // Use the default theme when browser storage is unavailable.
+      }
       setTheme(savedTheme);
 
     /**************************************
                   Toggle theme
     **************************************/
 
-      themeToggle.addEventListener("click", () => {
+      themeToggle?.addEventListener("click", () => {
 
         const currentTheme =
           document.documentElement.getAttribute("data-theme");
@@ -445,9 +454,14 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
         });
 
         // Restore the same section after a pull-to-refresh reload.
-        const refreshRestorePage = sessionStorage.getItem('navaa-refresh-page');
+        let refreshRestorePage = null;
+        try {
+          refreshRestorePage = sessionStorage.getItem('navaa-refresh-page');
+          if (refreshRestorePage) sessionStorage.removeItem('navaa-refresh-page');
+        } catch (_) {
+          // Session storage may be unavailable; keep the app usable without page restoration.
+        }
         if (refreshRestorePage) {
-          sessionStorage.removeItem('navaa-refresh-page');
           history.replaceState({ navaaPage: refreshRestorePage }, '', location.href);
           showPage(refreshRestorePage, true);
         }
@@ -532,7 +546,11 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
               pullRefreshing = true;
               const activePage = document.querySelector('.app-page.active')?.id
                 ?.replace('page', '').toLowerCase() || 'dashboard';
-              sessionStorage.setItem('navaa-refresh-page', activePage);
+              try {
+                sessionStorage.setItem('navaa-refresh-page', activePage);
+              } catch (_) {
+                // Refresh still works when session storage is unavailable.
+              }
               appScroller.classList.remove('navaa-pulling');
               appScroller.classList.add('navaa-refreshing');
               pullIndicator.classList.add('is-visible', 'is-ready');
@@ -652,10 +670,8 @@ function updateEarnEligibility(rawBalance, tokenDecimals) {
   const TOKEN_ADDRESS = "0x82dba663278ADF0c398c1795a31760c7a76CA932";
   const POLYGON_CHAIN_ID = 137n;
 
-  const MIN_STAKE = 1000n;
   const LOCK_SECONDS = 1825n * 86400n;
   const DAILY_RATE = 7n * 10n ** 14n; // 0.07% per day, matching the deployed contract
-  const CLAIM_COOLDOWN = 30n * 86400n;
 
   // Lifetime history is read from the Polygon Blockscout indexed contract logs.
   const HISTORY_LOGS_ENDPOINT = "https://polygon.blockscout.com/api/v2/addresses/" + STAKE_ADDRESS + "/logs";
@@ -2239,9 +2255,8 @@ pausedState = isPaused === true;
         token.balanceOf(account),
         staking.maxStakeCapacity(account),
         token.allowance(account, STAKE_ADDRESS),
-        staking.hasStaked(account), 
-         staking.paused(),
-         token.allowance(account, STAKE_ADDRESS)
+        staking.hasStaked(account),
+        staking.paused()
       ]);
 
       if (isPaused) throw new Error("Staking is paused.");
@@ -3713,7 +3728,6 @@ function bindWalletEvents() {
     if(window.ethereum?.on){
       window.ethereum.removeListener?.("accountsChanged",handleReferralWalletChange);
       window.ethereum.on("accountsChanged",handleReferralWalletChange);
-      window.ethereum.removeListener?.("chainChanged",()=>{});
       window.ethereum.on("chainChanged",()=>window.location.reload());
     }
     if(refreshTimer)clearInterval(refreshTimer);
@@ -3743,7 +3757,61 @@ function bindWalletEvents() {
   function receive(){if(!account)return;$("transferReceiveAddress").textContent=account;$("transferCopyAddressBtn").disabled=false;const qr=$("transferQrCode");qr.replaceChildren();if(window.QRCode)new QRCode(qr,{text:account,width:180,height:180,colorDark:"#080D1C",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});else qr.textContent="QR code unavailable. Copy the address below.";status("transferReceiveStatus","Your Polygon wallet address is ready to receive NAVAA.");}
   async function connect(prompt=false){if(!window.ethereum)throw Error("Open NAVAA in MetaMask, Trust Wallet or SafePal.");provider=new ethers.BrowserProvider(window.ethereum,"any");const accounts=await window.ethereum.request({method:prompt?"eth_requestAccounts":"eth_accounts"});if(!accounts?.length){account=signer=token=null;balance=0n;disconnected();return false;}const net=await provider.getNetwork();if(net.chainId!==137n)throw Error("Please switch your wallet to Polygon Mainnet.");account=ethers.getAddress(accounts[0]);signer=await provider.getSigner();token=new ethers.Contract(TOKEN,ABI,signer);decimals=Number(await token.decimals());await refresh();receive();return true;}
   function validateAmount(){const raw=($("transferAmount").value||"").trim();let amount=0n;try{if(raw)amount=ethers.parseUnits(raw,decimals);}catch{}const ok=!!account&&!busy&&amount>0n&&amount<=balance;$("transferSendBtn").disabled=!ok;if(raw&&amount<=0n)status("transferSendStatus","Enter a valid amount greater than zero.",true);else if(raw&&amount>balance)status("transferSendStatus","Insufficient NAVAA balance.",true);else if(raw&&ok)status("transferSendStatus","Ready to send. Confirm the transaction in your wallet.");else if(!raw)status("transferSendStatus","Enter an amount to continue.");}
-  async function send(){if(busy)return;try{if(!account&&!(await connect(true)))return;const to=ethers.getAddress(($("transferRecipient").value||"").trim());if(to.toLowerCase()===account.toLowerCase())throw Error("You cannot send NAVAA to the same wallet.");const raw=($("transferAmount").value||"").trim();if(!raw)throw Error("Enter the NAVAA amount.");const amount=ethers.parseUnits(raw,decimals);if(amount<=0n)throw Error("Amount must be greater than zero.");balance=await token.balanceOf(account);if(amount>balance)throw Error("Insufficient NAVAA balance.");busy=true;$("transferSendBtn").disabled=true;$("transferSendBtn").textContent="Processing…";status("transferSendStatus","Confirm the NAVAA transfer in your wallet.");const tx=await token.transfer(to,amount);status("transferSendStatus","Transaction submitted. Waiting for Polygon confirmation…");const receipt=await tx.wait();if(receipt.status!==1)throw Error("The transaction was not successful.");$("transferAmount").value="";await refresh();status("transferSendStatus","Sent "+fmt(amount)+" NAVAA successfully. Transaction: "+tx.hash);showSuccess(amount,to,tx.hash);window.dispatchEvent(new Event("navaa:refresh-balance"));}catch(e){console.error("NAVAA transfer failed:",e);status("transferSendStatus",e.shortMessage||e.reason||e.message||"NAVAA transfer failed.",true);}finally{busy=false;$("transferSendBtn").textContent="Send NAVAA";if(!$("transferAmount").value.trim())$("transferSendBtn").disabled=!account;else validateAmount();}}
+  async function send() {
+    if (busy) return;
+    busy = true;
+    try {
+      if (!account && !(await connect(true))) return;
+      const transferAccount = account;
+      const transferSigner = signer;
+      const transferToken = token;
+      if (!transferAccount || !transferSigner || !transferToken) throw Error("Connect your wallet first.");
+
+      const to = ethers.getAddress(($("transferRecipient").value || "").trim());
+      if (to.toLowerCase() === transferAccount.toLowerCase()) throw Error("You cannot send NAVAA to the same wallet.");
+      const raw = ($("transferAmount").value || "").trim();
+      if (!raw) throw Error("Enter the NAVAA amount.");
+      const amount = ethers.parseUnits(raw, decimals);
+      if (amount <= 0n) throw Error("Amount must be greater than zero.");
+
+      balance = await transferToken.balanceOf(transferAccount);
+      if (amount > balance) throw Error("Insufficient NAVAA balance.");
+
+      // Verify the selected account, signer and Polygon network immediately before signing.
+      const activeAccounts = await window.ethereum.request({ method: "eth_accounts" });
+      const activeAccount = activeAccounts?.[0] ? ethers.getAddress(activeAccounts[0]) : null;
+      const activeChain = await window.ethereum.request({ method: "eth_chainId" });
+      const signerAddress = await transferSigner.getAddress();
+      if (!activeAccount || activeAccount.toLowerCase() !== transferAccount.toLowerCase() ||
+          signerAddress.toLowerCase() !== transferAccount.toLowerCase()) {
+        throw Error("Wallet account changed. Reconnect before sending NAVAA.");
+      }
+      if (BigInt(activeChain) !== 137n) throw Error("Switch your wallet to Polygon Mainnet before sending.");
+
+      $("transferSendBtn").disabled = true;
+      $("transferSendBtn").textContent = "Processing…";
+      status("transferSendStatus", "Confirm the NAVAA transfer in your wallet.");
+      const transferContract = new ethers.Contract(TOKEN, ABI, transferSigner);
+      const tx = await transferContract.transfer(to, amount);
+      status("transferSendStatus", "Transaction submitted. Waiting for Polygon confirmation…");
+      const receipt = await tx.wait();
+      if (!receipt || Number(receipt.status) !== 1) throw Error("The transaction was not successful.");
+
+      $("transferAmount").value = "";
+      await refresh();
+      status("transferSendStatus", "Sent " + fmt(amount) + " NAVAA successfully. Transaction: " + tx.hash);
+      showSuccess(amount, to, tx.hash);
+      window.dispatchEvent(new Event("navaa:refresh-balance"));
+    } catch (e) {
+      console.error("NAVAA transfer failed:", e);
+      status("transferSendStatus", e.shortMessage || e.reason || e.message || "NAVAA transfer failed.", true);
+    } finally {
+      busy = false;
+      $("transferSendBtn").textContent = "Send NAVAA";
+      if (!$("transferAmount").value.trim()) $("transferSendBtn").disabled = !account;
+      else validateAmount();
+    }
+  }
   function tab(name){const send=name==="send";$("transferSendPanel").hidden=!send;$("transferReceivePanel").hidden=send;$("transferSendTab").classList.toggle("active",send);$("transferReceiveTab").classList.toggle("active",!send);$("transferSendTab").setAttribute("aria-selected",String(send));$("transferReceiveTab").setAttribute("aria-selected",String(!send));}
   function showSuccess(amount,to,hash){$("transferSuccessAmount").textContent=fmt(amount)+" NAVAA";$("transferSuccessRecipient").textContent=to;$("transferSuccessTxLink").href="https://polygonscan.com/tx/"+hash;$("transferSuccessModal").hidden=false;}
   function closeModal(which){$("transferSuccessModal").hidden=true;}
@@ -3761,4 +3829,649 @@ function bindWalletEvents() {
     disconnected();try{await connect(false);}catch(e){status("transferSendStatus",e.message||"Wallet is not connected to Polygon.",true);}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+
+/* ==========================================================
+   NAVAA EXCHANGE — FIXED-RATE CONTRACT INTEGRATION
+   Separate module. Existing wallet, Earn and Referral logic untouched.
+========================================================== */
+(() => {
+  "use strict";
+  if (window.NAVAA_EXCHANGE_INITIALIZED) return;
+  window.NAVAA_EXCHANGE_INITIALIZED = true;
+
+  const EXCHANGE_ADDRESS = "0xf31f82837b89f4d9a37b8e700cb175893766dd8f";
+  const TOKEN_ADDRESS = "0x82dba663278ADF0c398c1795a31760c7a76CA932";
+  const POLYGON_CHAIN_ID = 137n;
+  const RPC_URL = "https://polygon.drpc.org";
+  const TOKEN_UNIT = 10n ** 18n;
+  const SLIPPAGE_BPS = 50n;
+  const BPS_DENOMINATOR = 10000n;
+
+  const EXCHANGE_ABI = [
+    "function navaa() view returns (address)",
+    "function owner() view returns (address)",
+    "function feeWallet() view returns (address)",
+    "function buyRate() view returns (uint256)",
+    "function sellRate() view returns (uint256)",
+    "function paused() view returns (bool)",
+    "function quoteBuy(uint256) view returns (uint256 feePOL,uint256 netPOL,uint256 navaaOut,bool executable)",
+    "function quoteSell(uint256) view returns (uint256 feeNAVAA,uint256 netNAVAA,uint256 polOut,bool executable)",
+    "function buy(uint256 minNAVAAOut,uint256 deadline) payable",
+    "function sell(uint256 grossNAVAA,uint256 minPOLOut,uint256 deadline)"
+  ];
+  const TOKEN_ABI = [
+    "function balanceOf(address) view returns (uint256)",
+    "function allowance(address,address) view returns (uint256)",
+    "function approve(address,uint256) returns (bool)",
+    "function decimals() view returns (uint8)"
+  ];
+
+  const $ = id => document.getElementById(id);
+  const rpcProvider = new ethers.JsonRpcProvider(RPC_URL);
+  let readProvider = rpcProvider;
+  let browserProvider = null;
+  let contractRead = null;
+  let tokenRead = null;
+  let account = null;
+  let walletOnPolygon = false;
+  let paused = false;
+  let buyRate = 0n;
+  let sellRate = 0n;
+  let polBalance = 0n;
+  let navaaBalance = 0n;
+  let allowance = 0n;
+  let mode = "buy";
+  let currentQuote = null;
+  let busy = false;
+  let quoteTimer = null;
+  let quoteRequestId = 0;
+  let lastRefresh = 0;
+
+  let exchangeSuccessReturnFocus = null;
+
+  function showExchangeSuccess(kind, inputAmount, outputAmount, txHash) {
+    const modal = $("exSuccessModal");
+    if (!modal) return;
+    const isApproval = kind === "approval";
+    const isBuy = kind === "buy";
+    $("exSuccessKicker").textContent = isApproval ? "TOKEN APPROVAL CONFIRMED" : "NAVAA EXCHANGE";
+    $("exSuccessTitle").textContent = isApproval ? "Approval successful" : (isBuy ? "Buy successful" : "Sell successful");
+    $("exSuccessMessage").textContent = isApproval
+      ? "NAVAA spending approval is confirmed on Polygon. Your tokens are ready for the next step."
+      : (isBuy ? "Your NAVAA purchase has been confirmed on Polygon Mainnet." : "Your NAVAA sale has been confirmed and the POL payout has been processed.");
+    $("exSuccessInputLabel").textContent = isApproval ? "Approved allowance" : (isBuy ? "You paid" : "You sold");
+    $("exSuccessOutputLabel").textContent = isApproval ? "Next step" : (isBuy ? "You received" : "You received");
+    $("exSuccessInput").textContent = isApproval ? inputAmount + " NAVAA" : inputAmount;
+    $("exSuccessOutput").textContent = isApproval ? "Sell NAVAA" : outputAmount;
+    const link = $("exSuccessTx");
+    if (txHash) {
+      link.href = "https://polygonscan.com/tx/" + txHash;
+      link.hidden = false;
+    } else {
+      link.removeAttribute("href");
+      link.hidden = true;
+    }
+    $("exSuccessDone").textContent = isApproval ? "Continue to Sell" : "Done";
+    $("exSuccessDone").dataset.next = isApproval ? "sell" : "";
+    exchangeSuccessReturnFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add("ex-success-open");
+    $("exSuccessDone").focus();
+  }
+
+  function closeExchangeSuccess() {
+    const modal = $("exSuccessModal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("ex-success-open");
+    if (exchangeSuccessReturnFocus && typeof exchangeSuccessReturnFocus.focus === "function") exchangeSuccessReturnFocus.focus();
+  }
+
+  function setStatus(message, kind = "info") {
+    const node = $("exStatus");
+    if (!node) return;
+    const useful = kind === "error" || kind === "warning" ||
+      (kind === "info" && /transaction|approval|confirm|switch|connect/i.test(message)) ||
+      (kind === "success" && /trade confirmed|approval confirmed/i.test(message));
+    node.textContent = useful ? message : "";
+    node.dataset.kind = kind;
+    node.hidden = !useful;
+  }
+
+  function shortAddress(value) {
+    return value ? value.slice(0, 6) + "…" + value.slice(-4) : "—";
+  }
+
+  // Exchange balances follow the main app's explicit wallet connection state.
+  function isMainWalletConnected() {
+    const label = $("connectBtn")?.textContent?.trim() || "";
+    return /^0x[0-9a-f]{40}$/i.test(label) ||
+      /^0x[0-9a-f]{4}\.\.\.[0-9a-f]{4}$/i.test(label);
+  }
+
+  function updateQuoteVisibility() {
+    const amount = parseAmount($("exAmount")?.value);
+    const visible = !!account && walletOnPolygon && amount !== null && amount > 0n;
+    const panel = $("exQuoteDetails");
+    if (panel) {
+      panel.classList.toggle("is-visible", visible);
+      panel.setAttribute("aria-hidden", visible ? "false" : "true");
+    }
+    const rateWrap = $("exRateWrap");
+    if (rateWrap) rateWrap.hidden = !visible;
+  }
+
+  function clearQuoteDisplay() {
+    currentQuote = null;
+    if ($("exOutputAmount")) $("exOutputAmount").textContent = "—";
+    if ($("exFeeValue")) $("exFeeValue").textContent = "—";
+    if ($("exMinValue")) $("exMinValue").textContent = "—";
+    if ($("exRateValue")) $("exRateValue").textContent = "";
+    updateQuoteVisibility();
+  }
+
+  function clearExchangeWalletBalances() {
+    account = null;
+    walletOnPolygon = false;
+    polBalance = 0n;
+    navaaBalance = 0n;
+    allowance = 0n;
+    if ($("exInputBalance")) $("exInputBalance").textContent = "—";
+    if ($("exOutputBalance")) $("exOutputBalance").textContent = "Balance: —";
+    if ($("exPolBalance")) $("exPolBalance").textContent = "—";
+    if ($("exWalletNavaa")) $("exWalletNavaa").textContent = "—";
+    clearQuoteDisplay();
+    updateTradeButton();
+  }
+
+  function formatAmount(raw, digits = 6) {
+    try {
+      const value = Number(ethers.formatUnits(raw, 18));
+      if (!Number.isFinite(value)) return "—";
+      return value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: digits });
+    } catch (_) { return "—"; }
+  }
+
+  function formatRate(raw) {
+    try {
+      const value = Number(ethers.formatUnits(raw, 18));
+      if (!Number.isFinite(value)) return "—";
+      return value.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 8 });
+    } catch (_) { return "—"; }
+  }
+
+  function parseAmount(value) {
+    const raw = String(value || "").trim();
+    if (!raw || !/^\d+(\.\d{0,18})?$/.test(raw)) return null;
+    try { return ethers.parseUnits(raw, 18); }
+    catch (_) { return null; }
+  }
+
+  function updateRateDisplay() {
+    const rateNode = $("exRateValue");
+    if (!rateNode) return;
+    const amount = parseAmount($("exAmount")?.value);
+    if (!account || !walletOnPolygon || amount === null || amount <= 0n) {
+      rateNode.textContent = "";
+      updateQuoteVisibility();
+      return;
+    }
+    updateQuoteVisibility();
+    if (mode === "buy") {
+      const inverseBuyRate = buyRate > 0n ? (TOKEN_UNIT * TOKEN_UNIT) / buyRate : 0n;
+      rateNode.textContent = inverseBuyRate > 0n
+        ? "1 POL = " + formatRate(inverseBuyRate) + " NAVAA"
+        : "—";
+    } else {
+      rateNode.textContent = sellRate > 0n
+        ? "1 NAVAA = " + formatRate(sellRate) + " POL"
+        : "—";
+    }
+  }
+
+  function updateModeUI() {
+    const buy = mode === "buy";
+    $("exInputLabel").textContent = "Pay";
+    $("exOutputLabel").textContent = "Receive";
+    $("exInputSymbol").outerHTML = buy
+      ? '<span class="ex-token-symbol ex-token-symbol-pol" id="exInputSymbol" aria-label="Polygon logo"><svg viewBox="0 0 32 32" role="img" aria-hidden="true"><path d="M19.2 8.2 25 11.5v6.8l-5.8 3.3-5.8-3.3v-6.8zM6.9 14.7l5.8 3.3v6.7l-5.8 3.4-5.8-3.4V18z" transform="translate(3 -3)" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></span>'
+      : '<img class="ex-token-symbol ex-token-symbol-navaa" id="exInputSymbol" src="./input-logo.png" alt="NAVAA logo" width="25" height="25">';
+    $("exOutputSymbol").outerHTML = buy
+      ? '<img class="ex-token-symbol ex-token-symbol-navaa" id="exOutputSymbol" src="./input-logo.png" alt="NAVAA logo" width="25" height="25">'
+      : '<span class="ex-token-symbol ex-token-symbol-pol" id="exOutputSymbol" aria-label="Polygon logo"><svg viewBox="0 0 32 32" role="img" aria-hidden="true"><path d="M19.2 8.2 25 11.5v6.8l-5.8 3.3-5.8-3.3v-6.8zM6.9 14.7l5.8 3.3v6.7l-5.8 3.4-5.8-3.4V18z" transform="translate(3 -3)" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></span>';
+    $("exInputToken").textContent = buy ? "POL" : "NAVAA";
+    $("exOutputToken").textContent = buy ? "NAVAA" : "POL";
+    $("exInputBalance").textContent = account
+      ? (buy ? formatAmount(polBalance) + " POL" : formatAmount(navaaBalance) + " NAVAA")
+      : "—";
+    $("exOutputBalance").textContent = "Balance: " + (account
+      ? (buy ? formatAmount(navaaBalance) + " NAVAA" : formatAmount(polBalance) + " POL")
+      : "—");
+    $("exOutputAmount").textContent = "0.00";
+    $("exFeeValue").textContent = "—";
+    updateRateDisplay();
+    $("exMinValue").textContent = "—";
+    updateQuoteVisibility();
+    currentQuote = null;
+    updateTradeButton();
+    scheduleQuote();
+  }
+
+  function updateTradeButton() {
+    const button = $("exTradeBtn");
+    if (!button) return;
+    let label = mode === "buy" ? "Buy" : "Sell";
+    let disabled = busy;
+
+    if (busy) label = "Please wait…";
+    else if (!account) { label = "Connect Wallet"; disabled = false; }
+    else if (!walletOnPolygon) { label = "Switch to Polygon"; disabled = false; }
+    else if (paused) { label = "Exchange Paused"; disabled = true; }
+    else if (!currentQuote || currentQuote.raw <= 0n || !currentQuote.executable) { label = "Enter a valid amount"; disabled = true; }
+    else if (mode === "buy" && currentQuote.raw > polBalance) { label = "Insufficient POL balance"; disabled = true; }
+    else if (mode === "sell" && currentQuote.raw > navaaBalance) { label = "Insufficient NAVAA balance"; disabled = true; }
+    else if (mode === "sell" && allowance < currentQuote.raw) { label = "Approve NAVAA"; disabled = false; }
+
+    button.disabled = disabled;
+    button.textContent = label;
+  }
+
+  function scheduleQuote() {
+    clearTimeout(quoteTimer);
+    currentQuote = null;
+    updateTradeButton();
+    quoteTimer = setTimeout(refreshQuote, 220);
+  }
+
+  async function refreshQuote() {
+    if (!contractRead) return;
+    const requestId = ++quoteRequestId;
+    if (!account || !walletOnPolygon) {
+      clearQuoteDisplay();
+      setStatus("Connect your wallet to Polygon Mainnet to calculate a quote.", "info");
+      updateTradeButton();
+      return;
+    }
+    const raw = parseAmount($("exAmount").value);
+    currentQuote = null;
+
+    if (raw === null || raw <= 0n) {
+      $("exOutputAmount").textContent = "0.00";
+      $("exFeeValue").textContent = "—";
+      $("exMinValue").textContent = "—";
+      updateRateDisplay();
+      setStatus(paused ? "Exchange is currently paused by the contract owner." : "Enter an amount to get a live on-chain quote.");
+      updateTradeButton();
+      return;
+    }
+
+    try {
+      const quote = mode === "buy"
+        ? await contractRead.quoteBuy(raw)
+        : await contractRead.quoteSell(raw);
+      if (requestId !== quoteRequestId) return;
+      const fee = quote[0];
+      const output = mode === "buy" ? quote[2] : quote[2];
+      const executable = quote[3];
+      const minimum = output * (BPS_DENOMINATOR - SLIPPAGE_BPS) / BPS_DENOMINATOR;
+      currentQuote = { raw, fee, output, minimum, executable };
+
+      $("exOutputAmount").textContent = formatAmount(output);
+      $("exFeeValue").textContent = mode === "buy"
+        ? formatAmount(fee) + " POL"
+        : formatAmount(fee) + " NAVAA";
+      updateRateDisplay();
+      $("exMinValue").textContent = formatAmount(minimum) + (mode === "buy" ? " NAVAA" : " POL");
+
+      if (paused) setStatus("Exchange is paused. Trading is temporarily disabled.", "warning");
+      else if (!executable) setStatus(mode === "buy"
+        ? "This quote cannot execute. The contract may not have enough NAVAA reserve."
+        : "This quote cannot execute. The contract may not have enough POL reserve.", "warning");
+      else if (mode === "buy" && raw > polBalance && account) setStatus("Your POL balance is lower than this payment amount.", "warning");
+      else if (mode === "sell" && raw > navaaBalance && account) setStatus("Your NAVAA balance is lower than this sell amount.", "warning");
+      else setStatus("Live quote received from the exchange contract. Minimum output includes 0.5% slippage protection.", "success");
+
+      if (mode === "sell" && account) {
+        try { allowance = await tokenRead.allowance(account, EXCHANGE_ADDRESS); }
+        catch (_) { allowance = 0n; }
+      } else allowance = 0n;
+    } catch (error) {
+      if (requestId !== quoteRequestId) return;
+      setStatus(error.shortMessage || error.reason || "Unable to fetch the live contract quote. Please refresh.", "error");
+    }
+    if (requestId === quoteRequestId) updateTradeButton();
+  }
+
+  async function refreshData() {
+    if (busy) return;
+    try {
+      browserProvider = null;
+      walletOnPolygon = false;
+      account = null;
+      polBalance = 0n;
+      navaaBalance = 0n;
+      $("exInputBalance").textContent = "—";
+      $("exOutputBalance").textContent = "Balance: —";
+      clearQuoteDisplay();
+      if (window.ethereum) {
+        try {
+          const accounts = await window.ethereum.request({ method: "eth_accounts" });
+          account = accounts && accounts.length && isMainWalletConnected()
+            ? ethers.getAddress(accounts[0])
+            : null;
+          if (account) {
+            browserProvider = new ethers.BrowserProvider(window.ethereum, "any");
+            try {
+              const net = await browserProvider.getNetwork();
+              walletOnPolygon = net.chainId === POLYGON_CHAIN_ID;
+            } catch (_) {
+              walletOnPolygon = false;
+            }
+          }
+        } catch (_) {
+          browserProvider = null;
+          account = null;
+          walletOnPolygon = false;
+        }
+      }
+
+      readProvider = walletOnPolygon && browserProvider ? browserProvider : rpcProvider;
+      contractRead = new ethers.Contract(EXCHANGE_ADDRESS, EXCHANGE_ABI, readProvider);
+      tokenRead = new ethers.Contract(TOKEN_ADDRESS, TOKEN_ABI, readProvider);
+
+      const [code, deployedToken, ...values] = await Promise.all([
+        readProvider.getCode(EXCHANGE_ADDRESS),
+        contractRead.navaa(),
+        contractRead.buyRate(),
+        contractRead.sellRate(),
+        contractRead.paused()
+      ]);
+      if (!code || code === "0x") throw new Error("Exchange contract code was not found on Polygon Mainnet.");
+      if (deployedToken.toLowerCase() !== TOKEN_ADDRESS.toLowerCase()) {
+        throw new Error("The deployed exchange contract is linked to a different NAVAA token address.");
+      }
+      buyRate = values[0];
+      sellRate = values[1];
+      paused = values[2];
+
+      if (account) {
+        const balancesPromise = Promise.all([
+          readProvider.getBalance(account),
+          tokenRead.balanceOf(account)
+        ]);
+        const allowancePromise = mode === "sell"
+          ? tokenRead.allowance(account, EXCHANGE_ADDRESS).catch(() => 0n)
+          : Promise.resolve(0n);
+        const [balances, currentAllowance] = await Promise.all([balancesPromise, allowancePromise]);
+        polBalance = balances[0];
+        navaaBalance = balances[1];
+        allowance = currentAllowance;
+      } else {
+        polBalance = 0n;
+        navaaBalance = 0n;
+        allowance = 0n;
+      }
+
+      $("exInputBalance").textContent = account
+        ? (mode === "buy" ? formatAmount(polBalance) + " POL" : formatAmount(navaaBalance) + " NAVAA")
+        : "—";
+      $("exOutputBalance").textContent = "Balance: " + (account
+        ? (mode === "buy" ? formatAmount(navaaBalance) + " NAVAA" : formatAmount(polBalance) + " POL")
+        : "—");
+      updateRateDisplay();
+      lastRefresh = Date.now();
+
+      const networkBadge = $("exWalletState");
+      if (paused) setStatus("Exchange is paused by the contract owner. You can still view rates and reserves.", "warning");
+      else if (!walletOnPolygon && account) setStatus("Switch your wallet to Polygon Mainnet before trading.", "warning");
+      else if (networkBadge) setStatus("Connected to the verified NAVAA exchange contract on Polygon Mainnet.", "success");
+      else setStatus("Live contract data loaded.", "success");
+
+      updateTradeButton();
+      if ($("exAmount").value.trim()) await refreshQuote();
+    } catch (error) {
+      account = null;
+      walletOnPolygon = false;
+      polBalance = 0n;
+      navaaBalance = 0n;
+      $("exInputBalance").textContent = "—";
+      $("exOutputBalance").textContent = "Balance: —";
+      clearQuoteDisplay();
+      setStatus(error.shortMessage || error.reason || error.message || "Could not connect to the exchange contract.", "error");
+      $("exWalletState").textContent = "Contract data unavailable. Check your network connection and refresh.";
+      updateTradeButton();
+    }
+  }
+
+  async function switchPolygon() {
+    if (!window.ethereum) {
+      setStatus("Open NAVAA in MetaMask, Trust Wallet or SafePal to connect.", "warning");
+      return;
+    }
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0x89" }]
+      });
+    } catch (error) {
+      if (error.code === 4902) {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: "0x89",
+            chainName: "Polygon Mainnet",
+            nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+            rpcUrls: [RPC_URL],
+            blockExplorerUrls: ["https://polygonscan.com"]
+          }]
+        });
+      } else {
+        throw error;
+      }
+    }
+    await refreshData();
+  }
+
+  async function handleTrade() {
+    if (busy) return;
+    if (!account) {
+      $("connectBtn")?.click();
+      setStatus("Approve the wallet connection request to continue.", "info");
+      return;
+    }
+    if (!walletOnPolygon) {
+      try { await switchPolygon(); }
+      catch (error) { setStatus(error.message || "Could not switch to Polygon Mainnet.", "error"); }
+      return;
+    }
+
+    // Snapshot the exact quote and wallet context used for this transaction.
+    const tradeAccount = account;
+    const tradeMode = mode;
+    const raw = parseAmount($("exAmount").value);
+    const quote = currentQuote;
+    if (raw === null || raw <= 0n || !quote || quote.raw !== raw || !quote.executable) {
+      setStatus("Enter a valid amount and wait for its latest executable quote.", "warning");
+      scheduleQuote();
+      return;
+    }
+    if (tradeMode === "buy" && raw > polBalance) {
+      setStatus("Insufficient POL balance for this purchase.", "warning");
+      return;
+    }
+    if (tradeMode === "sell" && raw > navaaBalance) {
+      setStatus("Insufficient NAVAA balance for this sale.", "warning");
+      return;
+    }
+
+    busy = true;
+    let refreshAfterTrade = false;
+    updateTradeButton();
+
+    try {
+      if (!window.ethereum) throw new Error("Wallet provider is unavailable. Reconnect your wallet.");
+      const activeAccounts = await window.ethereum.request({ method: "eth_accounts" });
+      const activeAccount = activeAccounts?.[0] ? ethers.getAddress(activeAccounts[0]) : null;
+      const activeChain = await window.ethereum.request({ method: "eth_chainId" });
+      if (!activeAccount || activeAccount.toLowerCase() !== tradeAccount.toLowerCase()) {
+        throw new Error("Wallet account changed. Please refresh the exchange quote and try again.");
+      }
+      if (BigInt(activeChain) !== POLYGON_CHAIN_ID) {
+        throw new Error("Wallet network changed. Switch back to Polygon Mainnet and try again.");
+      }
+
+      const signer = await browserProvider.getSigner();
+      const signerAddress = await signer.getAddress();
+      if (signerAddress.toLowerCase() !== tradeAccount.toLowerCase()) {
+        throw new Error("Wallet signer does not match the selected account. Reconnect and try again.");
+      }
+
+      if (tradeMode === "sell") {
+        const tokenWrite = new ethers.Contract(TOKEN_ADDRESS, TOKEN_ABI, signer);
+        const currentAllowance = await tokenWrite.allowance(tradeAccount, EXCHANGE_ADDRESS);
+        if (currentAllowance < raw) {
+          setStatus("Confirm NAVAA approval in your wallet. This is a separate token approval transaction.", "info");
+          const approvalTx = await tokenWrite.approve(EXCHANGE_ADDRESS, raw);
+          setStatus("NAVAA approval submitted. Waiting for Polygon confirmation…", "info");
+          const approvalReceipt = await approvalTx.wait();
+          if (!approvalReceipt || approvalReceipt.status !== 1) throw new Error("NAVAA approval transaction failed.");
+
+          // Do not trust the previous account/network state after a wallet prompt.
+          const postApprovalAccounts = await window.ethereum.request({ method: "eth_accounts" });
+          const postApprovalAccount = postApprovalAccounts?.[0] ? ethers.getAddress(postApprovalAccounts[0]) : null;
+          const postApprovalChain = await window.ethereum.request({ method: "eth_chainId" });
+          if (!postApprovalAccount || postApprovalAccount.toLowerCase() !== tradeAccount.toLowerCase() ||
+              BigInt(postApprovalChain) !== POLYGON_CHAIN_ID) {
+            throw new Error("Wallet account or network changed during approval. Reconnect and refresh the quote before selling.");
+          }
+          allowance = await tokenWrite.allowance(tradeAccount, EXCHANGE_ADDRESS);
+          updateTradeButton();
+          setStatus("NAVAA approval confirmed. Press Sell NAVAA to complete your trade.", "success");
+          showExchangeSuccess("approval", formatAmount(raw), "", approvalTx.hash);
+          return;
+        }
+      }
+
+      // Recheck wallet context immediately before submitting the trade.
+      const finalAccounts = await window.ethereum.request({ method: "eth_accounts" });
+      const finalAccount = finalAccounts?.[0] ? ethers.getAddress(finalAccounts[0]) : null;
+      const finalChain = await window.ethereum.request({ method: "eth_chainId" });
+      if (!finalAccount || finalAccount.toLowerCase() !== tradeAccount.toLowerCase() ||
+          BigInt(finalChain) !== POLYGON_CHAIN_ID) {
+        throw new Error("Wallet account or network changed. No trade was submitted; refresh the quote and try again.");
+      }
+
+      const exchangeWrite = new ethers.Contract(EXCHANGE_ADDRESS, EXCHANGE_ABI, signer);
+      const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
+      let tx;
+      if (tradeMode === "buy") {
+        const minNAVAAOut = quote.output * (BPS_DENOMINATOR - SLIPPAGE_BPS) / BPS_DENOMINATOR;
+        tx = await exchangeWrite.buy(minNAVAAOut, deadline, { value: raw });
+      } else {
+        const minPOLOut = quote.output * (BPS_DENOMINATOR - SLIPPAGE_BPS) / BPS_DENOMINATOR;
+        tx = await exchangeWrite.sell(raw, minPOLOut, deadline);
+      }
+
+      setStatus("Transaction submitted. Waiting for Polygon confirmation…", "info");
+      const receipt = await tx.wait();
+      if (!receipt || receipt.status !== 1) throw new Error("The exchange transaction did not complete successfully.");
+      setStatus("Trade confirmed successfully on Polygon Mainnet.", "success");
+      const paidAmount = formatAmount(raw) + (tradeMode === "buy" ? " POL" : " NAVAA");
+      const receivedAmount = formatAmount(quote.output) + (tradeMode === "buy" ? " NAVAA" : " POL");
+      showExchangeSuccess(tradeMode, paidAmount, receivedAmount, tx.hash);
+      $("exAmount").value = "";
+      currentQuote = null;
+      refreshAfterTrade = true;
+    } catch (error) {
+      const message = error.code === 4001 || error.code === "ACTION_REJECTED"
+        ? "Transaction was rejected in your wallet."
+        : (error.shortMessage || error.reason || error.message || "Transaction failed.");
+      setStatus(message, "error");
+    } finally {
+      busy = false;
+      updateTradeButton();
+      if (refreshAfterTrade) await refreshData();
+      else if ($("exAmount").value.trim()) scheduleQuote();
+    }
+  }
+
+  function setMax() {
+    if (!account) {
+      setStatus("Connect your wallet to use MAX.", "warning");
+      return;
+    }
+    let value = mode === "buy" ? polBalance * 98n / 100n : navaaBalance;
+    if (mode === "buy" && value > 0n) value = value > 20000000000000000n ? value - 20000000000000000n : value;
+    $("exAmount").value = ethers.formatUnits(value, 18);
+    updateQuoteVisibility();
+    updateRateDisplay();
+    scheduleQuote();
+  }
+
+  function bindEvents() {
+    document.querySelectorAll("[data-ex-success-close]").forEach(node => node.addEventListener("click", closeExchangeSuccess));
+    $("exSuccessDone")?.addEventListener("click", () => {
+      const next = $("exSuccessDone").dataset.next;
+      closeExchangeSuccess();
+      if (next === "sell") {
+        mode = "sell";
+        updateModeUI();
+        updateTradeButton();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !$("exSuccessModal")?.hidden) closeExchangeSuccess();
+    });
+    $("exSwapDirectionBtn")?.addEventListener("click", () => {
+      mode = mode === "buy" ? "sell" : "buy";
+      updateModeUI();
+    });
+    $("exAmount").addEventListener("input", () => {
+      quoteRequestId++;
+      currentQuote = null;
+      $("exOutputAmount").textContent = "—";
+      $("exFeeValue").textContent = "—";
+      $("exMinValue").textContent = "—";
+      updateQuoteVisibility();
+      updateRateDisplay();
+      updateTradeButton();
+      scheduleQuote();
+    });
+    $("exMaxBtn").addEventListener("click", setMax);
+    $("exTradeBtn").addEventListener("click", handleTrade);
+    $("connectBtn")?.addEventListener("click", () => {
+      setTimeout(refreshData, 700);
+      setTimeout(refreshData, 1700);
+    });
+    document.querySelectorAll('[data-page-target="exchange"]').forEach(button => {
+      button.addEventListener("click", () => setTimeout(refreshData, 250));
+    });
+    if (window.ethereum?.on) {
+      window.ethereum.on("accountsChanged", () => {
+        clearExchangeWalletBalances();
+        refreshData();
+      });
+      window.ethereum.on("chainChanged", () => {
+        clearExchangeWalletBalances();
+        refreshData();
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && $("pageExchange")?.classList.contains("active")) refreshData();
+    });
+  }
+
+  function init() {
+    if (!$("pageExchange") || !$("exTradeBtn") || typeof ethers === "undefined") return;
+    bindEvents();
+    updateModeUI();
+    refreshData();
+    setInterval(() => {
+      if (!busy && $("pageExchange")?.classList.contains("active") && Date.now() - lastRefresh > 20000) refreshData();
+    }, 5000);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
 })();
