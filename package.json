@@ -1,0 +1,15 @@
+{
+  "name": "navaa-referral-indexer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 execute navaa-referrals --remote --file=./migrations/0001_schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "ethers": "^6.13.5"
+  }
+}
