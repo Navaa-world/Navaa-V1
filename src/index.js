@@ -1,7 +1,7 @@
+import { id } from "ethers";
+
 const CONTRACT = "0xe46e8b1ac4cdfaecf9d1d9b0bd6d1705cb5b8c9";
 const BLOCKSCOUT = "https://polygon.blockscout.com/api/v2";
-const STAKED_TOPIC = "0x"; // populated from ABI signature at runtime below
-const WITHDRAW_TOPIC = "0x";
 const ABI = [
   "event Staked(address indexed user,uint256 indexed positionId,uint256 amount,address indexed referrer,uint256 referralReward)",
   "event ReferralWithdrawn(address indexed user,uint256 gross,uint256 fee,uint256 net)"
@@ -12,8 +12,8 @@ function topic(signature) {
   // Event topics are fixed keccak256 constants; see README for verified values.
   return signature;
 }
-const TOPIC_STAKED = "0x" + "9c9b".repeat(16); // replaced during implementation verification
-const TOPIC_WITHDRAWN = "0x" + "9c9b".repeat(16); // replaced during implementation verification
+const TOPIC_STAKED = id("Staked(address,uint256,uint256,address,uint256)").toLowerCase();
+const TOPIC_WITHDRAWN = id("ReferralWithdrawn(address,uint256,uint256,uint256)").toLowerCase();
 
 function cors(origin) {
   const allowed = new Set(["https://navaa-world.github.io"]);
@@ -63,7 +63,8 @@ async function saveLog(env, log) {
   const logIndex = Number(log.index ?? log.log_index ?? log.logIndex ?? 0);
   if (!Number.isSafeInteger(block) || !tx) return;
   const data = String(log.data || "0x");
-  const timestamp = Number(log.timestamp_unix || log.timestamp || 0) || await blockTimestamp(env, block);
+  const rawTimestamp = log.timestamp || log.block_timestamp || "";
+  const timestamp = Number(log.timestamp_unix || 0) || (typeof rawTimestamp === "string" && rawTimestamp.includes("T") ? Math.floor(Date.parse(rawTimestamp) / 1000) : Number(rawTimestamp)) || await blockTimestamp(env, block);
 
   if (topic0 === TOPIC_STAKED) {
     // Staked(address indexed user,uint256 indexed positionId,uint256 amount,address indexed referrer,uint256 referralReward)
@@ -101,7 +102,7 @@ async function backfillPage(env) {
   if (!Array.isArray(payload.items)) throw new Error("Unexpected Blockscout logs response");
   for (const log of payload.items) await saveLog(env, log);
   const next = payload.next_page_params || null;
-  await env.DB.prepare("INSERT OR REPLACE INTO indexer_state(key,value,updated_at) VALUES('backfill_next,?,?)")
+  await env.DB.prepare("INSERT OR REPLACE INTO indexer_state(key,value,updated_at) VALUES('backfill_next',?,?)")
     .bind(next ? JSON.stringify(next) : "DONE", nowIso()).run();
   return { indexed: payload.items.length, complete: !next };
 }
@@ -146,7 +147,7 @@ async function referralApi(request, env) {
   const events = await env.DB.prepare(`SELECT event_type,block_number,log_index,tx_hash,user_address,amount_raw,reward_raw,fee_raw,net_raw,block_timestamp
     FROM referral_events
     WHERE (event_type='stake' AND referrer_address=?) OR (event_type='withdrawal' AND user_address=?)
-    ORDER BY block_number DESC,log_index DESC LIMIT 2000`).bind(wallet, wallet).all();
+    ORDER BY block_number DESC,log_index DESC`).bind(wallet, wallet).all();
 
   const stakes = (events.results || []).filter(x => x.event_type === "stake");
   const withdrawals = (events.results || []).filter(x => x.event_type === "withdrawal");
