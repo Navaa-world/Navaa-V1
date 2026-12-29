@@ -2,16 +2,6 @@ import { id } from "ethers";
 
 const CONTRACT = "0xe46e8b1ac4cdfaecf9d1d9b0bd6d1705cb5b8c9";
 const BLOCKSCOUT = "https://polygon.blockscout.com/api/v2";
-const ABI = [
-  "event Staked(address indexed user,uint256 indexed positionId,uint256 amount,address indexed referrer,uint256 referralReward)",
-  "event ReferralWithdrawn(address indexed user,uint256 gross,uint256 fee,uint256 net)"
-];
-const encoder = new TextEncoder();
-
-function topic(signature) {
-  // Event topics are fixed keccak256 constants; see README for verified values.
-  return signature;
-}
 const TOPIC_STAKED = id("Staked(address,uint256,uint256,address,uint256)").toLowerCase();
 const TOPIC_WITHDRAWN = id("ReferralWithdrawn(address,uint256,uint256,uint256)").toLowerCase();
 
@@ -33,9 +23,6 @@ function json(data, status = 200, origin = "") {
 }
 function validAddress(value) {
   return /^0x[0-9a-fA-F]{40}$/.test(value || "");
-}
-function hexAddress(value) {
-  return "0x" + value.toLowerCase().replace(/^0x/, "").padStart(64, "0");
 }
 function decodeUint(value) { return BigInt(value || "0x0").toString(); }
 function decodeAddress(topicValue) { return "0x" + topicValue.slice(-40).toLowerCase(); }
