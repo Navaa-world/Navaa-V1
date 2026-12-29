@@ -6,7 +6,7 @@ Read-only Polygon event indexer for NAVAA staking referrals. It does not sign tr
 1. Create a Cloudflare D1 database named `navaa-referrals`.
 2. Replace `database_id` in `wrangler.toml` with the actual D1 database ID.
 3. Apply schema: `npx wrangler d1 execute navaa-referrals --remote --file=./migrations/0001_schema.sql`.
-4. **Before deployment, verify and replace `TOPIC_STAKED` and `TOPIC_WITHDRAWN` in `src/index.js` with keccak256 event signature hashes derived from the exact deployed contract ABI.** Placeholder constants intentionally prevent accidental indexing with an unverified topic.
+4. Install dependencies with `npm install`. Event topic hashes are computed from the canonical event signatures using ethers v6 at build time; verify the signatures match the deployed ABI before production.
 5. Deploy with `npx wrangler deploy`. Optionally set `POLYGON_RPC_URL` to a reliable Polygon RPC URL using `npx wrangler secret put POLYGON_RPC_URL`.
 6. Run the scheduled job once and inspect `/health`. Backfill is paginated and processes one page per cron tick; incremental sync begins only after backfill completes.
 
